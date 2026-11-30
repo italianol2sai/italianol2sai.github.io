@@ -55,3 +55,25 @@ with open("docenti/fonti.js", "w", encoding="utf-8") as f:
     f.write("window.FONTI_TIPI = %s;\n" % json.dumps(TIPI, ensure_ascii=False))
     f.write("window.FONTI = {\n%s\n};\n" % ",\n".join(" %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in sorted(fonti.items())))
 print(len(fonti), "fonti scritte in docenti/fonti.js")
+
+
+# ---- classi cifrate (2026-11-30, Erila: «l'area docenti deve essere visibile solo ai docenti») ----
+# Le classi NON stanno in chiaro nel repo (che è pubblico): l'originale è in /mnt/project-files/docenti/classi.json
+# (cartella privata del progetto) e qui si scrive docenti/classi.enc.js cifrato con la password dei docenti
+# (PBKDF2-SHA256 + AES-GCM, la pagina lo decifra con WebCrypto). La password NON va scritta nel repo né in memoria:
+#   DOCENTI_PASSWORD='…' python3 _strumenti/docenti.py --cifra /mnt/project-files/docenti/classi.json
+import base64, sys
+if "--cifra" in sys.argv:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    import hashlib
+    sorgente = sys.argv[sys.argv.index("--cifra") + 1]
+    pw = os.environ["DOCENTI_PASSWORD"].encode("utf-8")
+    dati = json.load(open(sorgente, encoding="utf-8"))
+    sale, iv, giri = os.urandom(16), os.urandom(12), 250000
+    chiave = hashlib.pbkdf2_hmac("sha256", pw, sale, giri, 32)
+    cif = AESGCM(chiave).encrypt(iv, json.dumps(dati, ensure_ascii=False).encode("utf-8"), None)
+    b = lambda x: base64.b64encode(x).decode()
+    with open("docenti/classi.enc.js", "w", encoding="utf-8") as f:
+        f.write("/* Classi dei docenti, CIFRATE (creato da _strumenti/docenti.py --cifra). Si aprono solo con la password. */\n")
+        f.write("window.CLASSI_CIFRATE = %s;\n" % json.dumps({"aggiornato": dati.get("aggiornato", ""), "sale": b(sale), "iv": b(iv), "giri": giri, "dati": b(cif)}))
+    print("scritto docenti/classi.enc.js")
