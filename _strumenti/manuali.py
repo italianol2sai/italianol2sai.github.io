@@ -55,6 +55,8 @@ def sf_righe(liv, elenco):
     righe = []
     for i, (nome, cart) in enumerate(elenco, 1):
         righe.append(("Unità %d · %s" % (i, nome), unita(cart)))
+    t = "taboo/%s.html" % {"Alfa": "alfa"}.get(liv, liv.lower())
+    righe.append(("Gioco di classe: taboo al contrario (tutte le unità)", [("🗣️ Gioca o stampa", t)] if os.path.exists(t) else []))
     return righe
 
 ALTRI = [
