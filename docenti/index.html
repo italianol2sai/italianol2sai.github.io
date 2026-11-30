@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Area docenti · classi e programma</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icone/favicon-64.png" type="image/png" sizes="64x64">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2933;--muted:#6b7280;--line:#e3e6ee;--soft:#f1f3f8;--accent:#0f766e;--accent-ink:#fff;
+ --todo:#9ca3af;--doing:#d97706;--done:#16a34a;--warn-bg:#fff7e6;--warn-line:#f5d08a}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232a;--ink:#eef1f4;--muted:#9aa3ad;--line:#333a43;--soft:#262c33;--accent:#2dd4bf;--accent-ink:#0b1f1c;
+ --todo:#6b7280;--doing:#fbbf24;--done:#4ade80;--warn-bg:#2b2416;--warn-line:#6b5420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:18px 16px 70px}
+a{color:var(--accent)}
+h1{font-size:26px;margin:4px 0 2px} h2{font-size:20px;margin:26px 0 8px} h3{font-size:16px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--muted);margin:0 0 14px}
+.top{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:6px} .top a{color:var(--muted);text-decoration:none}
+.avviso{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+.tabs{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.primo{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.mini{padding:2px 8px;font-size:13px;border-radius:8px}
+button.x{border:none;background:none;color:var(--muted);font-size:18px;padding:0 6px}
+.barra{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.classe{cursor:pointer} .classe:hover{border-color:var(--ink)}
+.classe strong{font-size:18px;display:block}
+.liv{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
+.liv.vuoto{background:var(--soft);color:var(--muted)}
+.prog{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 2px} .prog i{display:block;height:100%;background:var(--done)}
+.piccolo{font-size:13px;color:var(--muted)}
+.campi{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+label{font-size:13px;color:var(--muted);display:block}
+input,select,textarea{font:inherit;font-size:15px;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+textarea{min-height:60px}
+.ob{display:grid;grid-template-columns:118px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px dashed var(--line)}
+.ob input.testo{border-color:transparent;background:transparent;padding:4px 6px;font-weight:600}
+.ob input.testo:focus{border-color:var(--line);background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 0 6px}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:1px 9px;text-decoration:none;color:var(--ink);background:var(--soft)}
+.chip:hover{border-color:var(--ink)}
+select.stato{font-weight:600;padding:5px 6px;font-size:14px}
+select.stato[data-s="da fare"]{border-left:6px solid var(--todo)}
+select.stato[data-s="in corso"]{border-left:6px solid var(--doing)}
+select.stato[data-s="fatto"]{border-left:6px solid var(--done)}
+.tab-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:13px;color:var(--muted);position:sticky;top:0}
+td input,td select{font-size:14px;padding:4px 6px}
+td.n{color:var(--muted);width:28px} td.att a{font-weight:600}
+.fonte{font-size:12px;color:var(--muted);display:block}
+.cerca-box{border:1px solid var(--ink);border-radius:12px;padding:10px;background:var(--card);margin:10px 0}
+.risultati{max-height:320px;overflow:auto;margin-top:8px}
+.ris{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 4px;border-top:1px solid var(--line);font-size:14px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.nascosto{display:none!important}
+.chiave{max-width:420px;margin:12vh auto 0;padding:0 16px}
+.livs{display:flex;flex-wrap:wrap;gap:6px 14px}.livs label{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--ink)}.livs input{width:auto}
+h3.gruppo{color:var(--accent);font-size:17px;text-transform:none;letter-spacing:0;border-bottom:2px solid var(--accent);padding-bottom:2px;margin-top:22px}
+@media (max-width:600px){.ob{grid-template-columns:1fr auto}.ob select.stato{grid-column:1/3}}
+@media print{.noprint,.tabs,.barra,button,.avviso,.top{display:none!important} body{background:#fff;color:#000}
+ .card,.tab-wrap{border:none} main{max-width:none;padding:0} input,select,textarea{border:none;padding:0;appearance:none;-webkit-appearance:none;background:none;color:#000}}
+</style>
+</head>
+<body>
+<section id="vChiave" class="chiave">
+ <h1>👩‍🏫 Area docenti</h1>
+ <p class="sub">Pagina riservata ai docenti. Scrivi la password.</p>
+ <form id="fChiave"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
+  <label style="margin:8px 0;display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" id="ricorda" style="width:auto" checked> Ricordala su questo dispositivo</label>
+  <button class="primo" type="submit">Entra</button> <span id="errChiave" class="piccolo"></span></form>
+</section>
+<main id="app" class="nascosto">
+<div class="top noprint"><a href="../">← Tutti i materiali</a><a href="../manuali.html">📚 Dal manuale al sito</a><a href="../elenco.html">📂 Elenco completo</a><a href="#" id="esci">🔒 Esci</a></div>
+<h1>👩‍🏫 Area docenti</h1>
+<p class="sub">Le classi, il sillabo e il programma: cosa abbiamo fatto e cosa resta da fare.</p>
+<div class="avviso noprint" id="avvisoPrivacy">🔒 Pagina con password, solo per i docenti. Per prudenza <b>non scrivere nomi, cognomi o dati degli studenti</b>.
+ Le modifiche restano salvate <b>su questo telefono/computer</b>. Per condividerle con gli altri docenti: <b>💾 Salva file</b> e manda il file a Claude nella chat del progetto, che lo mette sul sito per tutti.</div>
+<div class="avviso noprint nascosto" id="avvisoNuovo"></div>
+
+<div class="tabs noprint" role="tablist">
+ <button class="tab" role="tab" data-v="classi" aria-selected="true">🏫 Le classi</button>
+ <button class="tab" role="tab" data-v="fonti" aria-selected="false">📕 Attività e fonti</button>
+</div>
+
+<section id="vClassi"></section>
+<section id="vClasse" class="nascosto"></section>
+<section id="vFonti" class="nascosto"></section>
+</main>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileApri" accept=".json,application/json" class="nascosto">
+
+<script src="sillabo.js"></script>
+<script src="classi.enc.js"></script>
+<script src="fonti.js"></script>
+<script src="xlsx.mini.min.js" defer></script><!-- SheetJS 0.18.5 (Apache 2.0), per creare i file Excel -->
+<script>
+"use strict";
+const CHIAVE = "docenti-classi-v1";
+const STATI = ["da fare", "in corso", "fatto"];
+const LIVELLI = { A0: "Pre-A1 · Alfabetizzazione", A1: "A1", A2: "A2", B1: "B1", B2: "B2", C1: "C1", altro: "Altro" };
+const TURNI = ["", "mattina", "pomeriggio"];
+const selTurno = (v, attr) => `<select ${attr}>${TURNI.map(t => `<option value="${t}" ${t === (v || "") ? "selected" : ""}>${t ? (t === "mattina" ? "☀️ mattina" : "🌙 pomeriggio") : "—"}</option>`).join("")}</select>`;
+const AREE = ["Leggere e scrivere", "Comunicare", "Grammatica", "Lessico", "Vivere in Italia", "Educazione civica", "Ripasso", "Verifica", "Altro"];
+const $ = s => document.querySelector(s);
+const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nomeLiv = l => l ? (LIVELLI[l] || l) : "Tutti i livelli";
+const livTesto = c => c.livelli.length ? c.livelli.map(l => l === "A0" ? "A0 Alfa" : l).join(" + ") : "livelli da scegliere";
+const nuovoId = () => Math.random().toString(36).slice(2, 9);
+const oggi = () => new Date().toISOString().slice(0, 10);
+
+/* ---------- password: le classi del sito sono cifrate (AES-GCM) ---------- */
+let SITO = null;
+const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function decifra(pw) {
+  const C = window.CLASSI_CIFRATE; if (!C) return { aggiornato: "", classi: [] };
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(C.sale), iterations: C.giri, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const out = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(C.iv) }, k, b64(C.dati));
+  return JSON.parse(new TextDecoder().decode(out));
+}
+async function entra(pw, ricorda) {
+  try { SITO = await decifra(pw); } catch (e) { return false; }
+  try { if (ricorda) localStorage.setItem("docenti-pw", pw); } catch (e) {}
+  $("#vChiave").classList.add("nascosto"); $("#app").classList.remove("nascosto");
+  avvia(); return true;
+}
+
+/* ---------- dati ---------- */
+let D;
+function carica() {
+  let loc = null;
+  try { loc = JSON.parse(localStorage.getItem(CHIAVE)); } catch (e) {}
+  const sito = SITO || { aggiornato: "", classi: [] };
+  if (loc && Array.isArray(loc.classi)) {
+    D = loc;
+    if (sito.aggiornato && (!loc.base || sito.aggiornato > loc.base)) {
+      const a = $("#avvisoNuovo");
+      a.innerHTML = `🆕 Sul sito c'è una versione più nuova delle classi (aggiornata il ${h(sito.aggiornato)}).
+        <button class="mini" id="usaSito">Usa quella del sito</button> <button class="mini" id="tieniMia">Tieni la mia</button>`;
+      a.classList.remove("nascosto");
+      $("#usaSito").onclick = () => { D = copia(sito); salva(); a.classList.add("nascosto"); mostra(); avviso("Caricate le classi del sito"); };
+      $("#tieniMia").onclick = () => { D.base = sito.aggiornato; salva(); a.classList.add("nascosto"); };
+    }
+  } else D = copia(sito);
+  D.classi.forEach(sistema);
+}
+function copia(sito) { return { base: sito.aggiornato, classi: JSON.parse(JSON.stringify(sito.classi || [])) }; }
+function sistema(c) {
+  c.id = c.id || nuovoId(); c.obiettivi = c.obiettivi || []; c.programma = c.programma || [];
+  if (!Array.isArray(c.livelli)) c.livelli = c.livello ? [c.livello] : []; delete c.livello;
+  c.obiettivi.forEach(o => { if (o.livello == null) o.livello = c.livelli.length === 1 ? c.livelli[0] : ""; });
+  c.obiettivi.forEach(o => { o.id = o.id || nuovoId(); o.stato = o.stato || "da fare"; o.attivita = o.attivita || []; });
+  c.programma.forEach(p => { p.id = p.id || nuovoId(); p.stato = p.stato || "da fare"; });
+}
+function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(D)); } catch (e) { avviso("⚠️ Non riesco a salvare in questo browser: usa 💾 Salva file"); } }
+function avviso(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(avviso.t); avviso.t = setTimeout(() => el.classList.remove("on"), 2800); }
+
+/* ---------- catalogo delle attività (letto da elenco.html) ---------- */
+let CAT = [], CATMAP = {};
+async function caricaCatalogo() {
+  try {
+    const r = await fetch("../elenco.html", { cache: "no-cache" });
+    const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+    doc.querySelectorAll("a.item").forEach(a => {
+      const href = a.getAttribute("href"); if (!href || CATMAP[href]) return;
+      const st = a.querySelector("strong"); if (!st) return;
+      const tag = st.querySelector(".tag"); const livello = tag ? tag.textContent.trim() : "";
+      const t = st.cloneNode(true); t.querySelectorAll(".tag").forEach(x => x.remove());
+      const sez = []; let d = a.closest("details");
+      while (d) { const s = d.querySelector(":scope > summary strong"); if (s) sez.unshift(s.textContent.trim()); d = d.parentElement && d.parentElement.closest("details"); }
+      const sp = a.querySelector("span:not(.tag)");
+      const it = { href, titolo: t.textContent.trim(), livello, sezione: sez.join(" › "), desc: sp ? sp.textContent.trim() : "", esterno: /^https?:/.test(href) };
+      CAT.push(it); CATMAP[href] = it;
+    });
+  } catch (e) { console.log("catalogo non disponibile", e); }
+}
+function titolo(href) { return (CATMAP[href] && CATMAP[href].titolo) || href; }
+function link(href) { return /^https?:/.test(href) ? href : "../" + href; }
+function fonte(href) {
+  if (!href) return ["nostro", "", ""];
+  if (/^https?:/.test(href)) return ["esterno", "Sito esterno: " + href.replace(/^https?:\/\/(www\.)?/, "").split("/")[0], ""];
+  const F = window.FONTI || {}; let best = "";
+  for (const k in F) if (href.startsWith(k) && k.length > best.length) best = k;
+  return best ? F[best] : ["nostro", "Creato da noi", "Testi ed esercizi scritti per il sito"];
+}
+function tipoFonte(t) { return t === "esterno" ? "🌐 Sito esterno" : ((window.FONTI_TIPI || {})[t] || t); }
+function fonteBreve(href) { const f = fonte(href); return f[0] === "nostro" ? "✏️ Creato da noi" : (tipoFonte(f[0]).split(" ")[0] + " " + f[1]); }
+
+/* ---------- vista: tutte le classi ---------- */
+let corrente = null;
+function percentuale(lista) { const n = lista.length; const f = lista.filter(x => x.stato === "fatto").length; return { n, f, p: n ? Math.round(f * 100 / n) : 0 }; }
+function mostraClassi() {
+  const el = $("#vClassi");
+  el.innerHTML = `<div class="barra">
+      <button class="primo" id="nuovaClasse">+ Nuova classe</button>
+      <button id="xlsTutte">⬇️ Excel (tutte le classi)</button>
+      <button id="docTutte">⬇️ Word (tutte le classi)</button>
+      <button id="salvaFile">💾 Salva file</button>
+      <button id="apriFile">📂 Apri file</button>
+    </div>
+    <div class="griglia">${D.classi.map(c => {
+      const s = percentuale(c.obiettivi), p = percentuale(c.programma);
+      return `<div class="card classe" data-id="${h(c.id)}" tabindex="0">
+        <strong>${h(c.nome || "Classe senza nome")}</strong>
+        <span class="liv ${c.livelli.length ? "" : "vuoto"}">${h(livTesto(c))}</span>
+        <span class="piccolo"> ${h(c.sede || "")} ${c.turno ? "· " + h(c.turno === "entrambi" ? "mattina e pomeriggio" : c.turno) : ""} ${c.anno ? "· " + h(c.anno) : ""}</span>
+        <div style="margin-top:10px" class="piccolo">Sillabo: ${s.f}/${s.n} obiettivi fatti</div><div class="prog"><i style="width:${s.p}%"></i></div>
+        <div class="piccolo">Programma: ${p.f}/${p.n} attività fatte</div><div class="prog"><i style="width:${p.p}%"></i></div>
+      </div>`; }).join("") || '<p class="piccolo">Nessuna classe. Tocca «+ Nuova classe».</p>'}</div>`;
+  el.querySelectorAll(".classe").forEach(c => { c.onclick = () => apri(c.dataset.id); c.onkeydown = e => { if (e.key === "Enter") apri(c.dataset.id); }; });
+  $("#nuovaClasse").onclick = () => {
+    const c = { id: nuovoId(), nome: "Nuova classe", sede: "", livelli: [], turno: "", anno: "", docenti: "", orario: "", note: "", obiettivi: [], programma: [] };
+    D.classi.push(c); salva(); apri(c.id);
+  };
+  $("#xlsTutte").onclick = () => esportaExcel(D.classi, "Classi e programma");
+  $("#docTutte").onclick = () => esportaWord(D.classi, "Classi e programma");
+  $("#salvaFile").onclick = salvaFile;
+  $("#apriFile").onclick = () => $("#fileApri").click();
+}
+
+/* ---------- vista: una classe ---------- */
+function apri(id) { corrente = D.classi.find(c => c.id === id); vista("classe"); try { history.replaceState(null, "", "#" + id); } catch (e) {} }
+function mostraClasse() {
+  const c = corrente; if (!c) return vista("classi");
+  const el = $("#vClasse");
+  const s = percentuale(c.obiettivi), p = percentuale(c.programma);
+  const opzLiv = Object.entries(LIVELLI).map(([k, v]) => `<label><input type="checkbox" data-liv="${k}" ${c.livelli.includes(k) ? "checked" : ""}> ${h(v)}</label>`).join("");
+  const perLiv = c.livelli.length > 1 ? " · " + c.livelli.map(l => { const q = percentuale(c.programma.filter(p => p.livello === l)); return l + ": " + q.f + "/" + q.n; }).join(", ") : "";
+  el.innerHTML = `
+  <div class="barra noprint"><button id="indietro">← Tutte le classi</button>
+    <button id="xls">⬇️ Excel</button><button id="doc">⬇️ Word</button><button id="stampa">🖨️ Stampa</button>
+    <button id="claude">🤖 Chiedi aiuto a Claude</button><button id="elimina" style="margin-left:auto">🗑️ Elimina classe</button></div>
+  <h2 style="margin-top:6px">${h(c.nome)} <span class="liv ${c.livelli.length ? "" : "vuoto"}">${h(livTesto(c))}</span></h2>
+  <p class="piccolo">Sillabo: ${s.f}/${s.n} fatti (${s.p}%) · Programma: ${p.f}/${p.n} fatte (${p.p}%)${h(perLiv)}</p>
+
+  <div class="card">
+    <div class="campi">
+      <div><label>Nome della classe</label><input data-c="nome" value="${h(c.nome)}"></div>
+      <div><label>Sede</label><input data-c="sede" value="${h(c.sede)}" placeholder="es. Bari"></div>
+      <div><label>Anno / periodo</label><input data-c="anno" value="${h(c.anno)}" placeholder="es. 2026/2027"></div>
+      <div><label>Docenti</label><input data-c="docenti" value="${h(c.docenti)}"></div>
+      <div><label>Turno (l'assetto della classe cambia)</label><select data-c="turno">${[["", "—"], ["mattina", "☀️ Mattina"], ["pomeriggio", "🌙 Pomeriggio"], ["entrambi", "☀️🌙 Mattina e pomeriggio"]].map(([k, v]) => `<option value="${k}" ${(c.turno || "") === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div><label>Giorni e orario</label><input data-c="orario" value="${h(c.orario)}" placeholder="es. lun e mer 9-11"></div>
+    </div>
+    <div style="margin-top:10px"><label>Livelli presenti nella classe (classe mista: scegline più di uno, ogni livello ha il suo sillabo e il suo gruppo nel programma)</label><div class="livs" id="livs">${opzLiv}</div></div>
+    <div style="margin-top:10px"><label>Note sulla classe (niente dati personali degli studenti)</label><textarea data-c="note">${h(c.note)}</textarea></div>
+  </div>
+
+  <h2>📋 Sillabo</h2>
+  <p class="piccolo noprint">Gli obiettivi della classe, divisi per livello. Puoi cambiarli, toglierli o aggiungerne. Sotto ogni obiettivo ci sono le attività del sito che lo coprono.</p>
+  <div class="barra noprint">
+    ${c.livelli.filter(l => window.SILLABO[l]).map(l => `<button data-carica="${l}">${c.obiettivi.some(o => o.livello === l) ? "↺ Rimetti il sillabo " : "📥 Carica il sillabo "}${l}</button>`).join("")}
+    <button id="nuovoOb">+ Obiettivo</button>
+  </div>
+  <div class="card" id="sillabo">${sillaboHtml(c)}</div>
+
+  <h2>🗓️ Programma</h2>
+  <p class="piccolo noprint">L'ordine delle lezioni: data, attività, stato. Quando segni «fatto» tutte le attività di un obiettivo, anche l'obiettivo diventa «fatto».</p>
+  <div class="barra noprint">
+    ${c.livelli.length > 1 ? `<select id="filtroGruppo" style="width:auto"><option value="">Mostra: tutti i gruppi</option>${c.livelli.map(l => `<option value="${l}" ${filtroGruppo === l ? "selected" : ""}>Solo gruppo ${h(nomeLiv(l))}</option>`).join("")}</select>` : ""}
+    <button class="primo" id="proponi">✨ Proponi il programma dal sillabo</button>
+    <button id="aggiungi">+ Attività del sito</button>
+    <button id="libera">+ Attività fuori dal sito</button>
+  </div>
+  <div id="cerca" class="cerca-box nascosto noprint"></div>
+  <div class="tab-wrap"><table id="prog">${programmaHtml(c)}</table></div>`;
+
+  // dati della classe
+  el.querySelectorAll("[data-c]").forEach(inp => inp.onchange = () => {
+    c[inp.dataset.c] = inp.value; salva();
+    if (inp.dataset.c === "nome") el.querySelector("h2").firstChild.textContent = c.nome + " ";
+  });
+  $("#indietro").onclick = () => vista("classi");
+  $("#xls").onclick = () => esportaExcel([c], c.nome);
+  $("#doc").onclick = () => esportaWord([c], c.nome);
+  $("#stampa").onclick = () => window.print();
+  $("#claude").onclick = () => chiediClaude(c);
+  $("#elimina").onclick = () => { if (confirm("Eliminare la classe «" + c.nome + "»?")) { D.classi = D.classi.filter(x => x !== c); salva(); vista("classi"); } };
+  el.querySelectorAll("[data-liv]").forEach(cb => cb.onchange = () => {
+    const l = cb.dataset.liv;
+    c.livelli = Object.keys(LIVELLI).filter(k => k === l ? cb.checked : c.livelli.includes(k));
+    if (cb.checked && window.SILLABO[l] && !c.obiettivi.some(o => o.livello === l)) caricaSillabo(c, l);
+    salva(); mostraClasse();
+  });
+  el.querySelectorAll("[data-carica]").forEach(b => b.onclick = () => {
+    const l = b.dataset.carica;
+    if (c.obiettivi.some(o => o.livello === l) && !confirm("Rimettere il sillabo di base " + l + "? Gli obiettivi " + l + " che hai cambiato si perdono (il programma resta).")) return;
+    caricaSillabo(c, l); mostraClasse();
+  });
+  if ($("#filtroGruppo")) $("#filtroGruppo").onchange = e => { filtroGruppo = e.target.value; mostraClasse(); };
+  $("#nuovoOb").onclick = () => { c.obiettivi.push({ id: nuovoId(), livello: c.livelli.length === 1 ? c.livelli[0] : "", area: "Altro", testo: "Nuovo obiettivo", attivita: [], stato: "da fare" }); salva(); mostraClasse(); };
+  $("#proponi").onclick = () => proponi(c);
+  $("#aggiungi").onclick = () => apriCerca(c);
+  $("#libera").onclick = () => { c.programma.push({ id: nuovoId(), href: "", titolo: "Attività (es. libro pag. 12, uscita al mercato)", stato: "da fare", turno: turnoBase(c), livello: filtroGruppo, data: "", obiettivo: "", note: "" }); salva(); mostraClasse(); };
+  legaSillabo(c); legaProgramma(c);
+}
+let filtroGruppo = "";
+function caricaSillabo(c, l) {
+  const S = window.SILLABO[l]; if (!S) return;
+  const nuovi = S.obiettivi.map(([area, testo, att]) => ({ id: nuovoId(), livello: l, area, testo, attivita: att.slice(), stato: "da fare" }));
+  const i = c.obiettivi.findIndex(o => o.livello === l);
+  c.obiettivi = c.obiettivi.filter(o => o.livello !== l);
+  // in ordine di livello
+  const ordine = Object.keys(LIVELLI); let pos = c.obiettivi.findIndex(o => ordine.indexOf(o.livello) > ordine.indexOf(l));
+  if (pos < 0) pos = c.obiettivi.length; c.obiettivi.splice(pos, 0, ...nuovi);
+  salva(); avviso("Sillabo " + S.nome + ": " + nuovi.length + " obiettivi");
+}
+function selStato(v, attr) { return `<select class="stato" data-s="${h(v)}" ${attr}>${STATI.map(s => `<option ${s === v ? "selected" : ""}>${s}</option>`).join("")}</select>`; }
+function sillaboHtml(c) {
+  if (!c.obiettivi.length) return `<p class="piccolo">${c.livelli.length ? "Per questi livelli non c'è un sillabo di base: aggiungi gli obiettivi con «+ Obiettivo», oppure chiedi a Claude di proporlo." : "Scegli i livelli della classe qui sopra: il sillabo di ogni livello si carica da solo."}</p>`;
+  const livs = [...new Set(c.obiettivi.map(o => o.livello || ""))];
+  return livs.map(l => (livs.length > 1 || l ? `<h3 class="gruppo">${h(nomeLiv(l))}</h3>` : "") + sillaboLiv(c, c.obiettivi.filter(o => (o.livello || "") === l))).join("");
+}
+function sillaboLiv(c, lista) {
+  const aree = [...new Set(lista.map(o => o.area))];
+  return aree.map(a => `<h3>${h(a)}</h3>` + lista.filter(o => o.area === a).map(o => `
+    <div class="ob" data-o="${h(o.id)}">
+      ${selStato(o.stato, 'data-f="stato"')}
+      <div><input class="testo" data-f="testo" value="${h(o.testo)}">
+        <div class="chips">${o.attivita.map(x => `<a class="chip" href="${h(link(x))}" target="_blank" title="${h(fonteBreve(x))}">${h(titolo(x))}</a>`).join("")}
+        <button class="mini noprint" data-f="inprog" title="Mette le attività di questo obiettivo nel programma">→ nel programma</button>
+        <select class="noprint" data-f="area" style="width:auto;font-size:12px;padding:1px 4px">${AREE.map(x => `<option ${x === o.area ? "selected" : ""}>${x}</option>`).join("")}</select>
+        ${c.livelli.length > 1 ? `<select class="noprint" data-f="livello" style="width:auto;font-size:12px;padding:1px 4px"><option value="">tutti i livelli</option>${c.livelli.map(l => `<option ${l === o.livello ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div></div>
+      <button class="x noprint" data-f="via" title="Togli l'obiettivo">✕</button>
+    </div>`).join("")).join("");
+}
+function legaSillabo(c) {
+  document.querySelectorAll("#sillabo .ob").forEach(r => {
+    const o = c.obiettivi.find(x => x.id === r.dataset.o);
+    r.querySelector('[data-f="stato"]').onchange = e => { o.stato = e.target.value; e.target.dataset.s = o.stato; salva(); };
+    r.querySelector('[data-f="testo"]').onchange = e => { o.testo = e.target.value; salva(); };
+    r.querySelector('[data-f="area"]').onchange = e => { o.area = e.target.value; salva(); mostraClasse(); };
+    const sl = r.querySelector('[data-f="livello"]'); if (sl) sl.onchange = e => { o.livello = e.target.value; salva(); mostraClasse(); };
+    r.querySelector('[data-f="via"]').onclick = () => { c.obiettivi = c.obiettivi.filter(x => x !== o); salva(); mostraClasse(); };
+    r.querySelector('[data-f="inprog"]').onclick = () => { const n = aggiungiObiettivo(c, o); salva(); mostraClasse(); avviso(n ? "Aggiunte " + n + " attività al programma" : "Sono già tutte nel programma"); };
+  });
+}
+function aggiungiObiettivo(c, o) {
+  let n = 0;
+  o.attivita.forEach(x => { if (!c.programma.some(p => p.href === x && (p.livello || "") === (o.livello || ""))) { c.programma.push({ id: nuovoId(), href: x, titolo: titolo(x), stato: "da fare", turno: turnoBase(c), livello: o.livello || "", data: "", obiettivo: o.id, note: "" }); n++; } });
+  if (!o.attivita.length && !c.programma.some(p => p.obiettivo === o.id)) { c.programma.push({ id: nuovoId(), href: "", titolo: o.testo, stato: "da fare", turno: turnoBase(c), livello: o.livello || "", data: "", obiettivo: o.id, note: "" }); n++; }
+  return n;
+}
+function turnoBase(c) { return c.turno === "mattina" || c.turno === "pomeriggio" ? c.turno : ""; }
+function proponi(c) {
+  if (!c.obiettivi.length) { avviso("Prima carica il sillabo (scegli il livello)"); return; }
+  let n = 0; c.obiettivi.filter(o => o.stato !== "fatto" && (!filtroGruppo || o.livello === filtroGruppo)).forEach(o => n += aggiungiObiettivo(c, o));
+  salva(); mostraClasse();
+  avviso(n ? "✨ Aggiunte " + n + " attività, nell'ordine del sillabo. Puoi spostarle con ↑ ↓" : "Il programma ha già tutte le attività del sillabo");
+}
+function programmaHtml(c) {
+  if (!c.programma.length) return `<tr><td class="piccolo" style="padding:14px">Il programma è vuoto. Tocca «✨ Proponi il programma dal sillabo» oppure aggiungi le attività una per una.</td></tr>`;
+  const gr = c.livelli.length > 1;
+  const opzOb = o => `<option value="">—</option>` + c.obiettivi.map(x => `<option value="${h(x.id)}" ${x.id === o ? "selected" : ""}>${h((gr && x.livello ? x.livello + " · " : "") + x.testo)}</option>`).join("");
+  return `<thead><tr><th>#</th><th>Data</th><th>Turno</th>${gr ? "<th>Gruppo</th>" : ""}<th>Attività</th><th>Obiettivo del sillabo</th><th>Stato</th><th>Note</th><th class="noprint"></th></tr></thead><tbody>` +
+    c.programma.map((p, i) => (filtroGruppo && p.livello !== filtroGruppo) ? "" : `<tr data-p="${h(p.id)}">
+      <td class="n">${i + 1}</td>
+      <td style="min-width:130px"><input type="date" data-f="data" value="${h(p.data)}"></td>
+      <td style="min-width:120px">${selTurno(p.turno, 'data-f="turno"')}</td>
+      ${gr ? `<td style="min-width:90px"><select data-f="livello"><option value="">tutti</option>${c.livelli.map(l => `<option ${l === p.livello ? "selected" : ""}>${l}</option>`).join("")}</select></td>` : ""}
+      <td class="att" style="min-width:200px">${p.href ? `<a href="${h(link(p.href))}" target="_blank">${h(titolo(p.href) || p.titolo)}</a>` : `<input data-f="titolo" value="${h(p.titolo)}">`}
+        <span class="fonte">${h(p.href ? fonteBreve(p.href) : "Fuori dal sito")}${p.href && CATMAP[p.href] && CATMAP[p.href].livello ? " · " + h(CATMAP[p.href].livello) : ""}</span></td>
+      <td style="min-width:170px"><select data-f="obiettivo">${opzOb(p.obiettivo)}</select></td>
+      <td style="min-width:110px">${selStato(p.stato, 'data-f="stato"')}</td>
+      <td style="min-width:150px"><input data-f="note" value="${h(p.note)}" placeholder="com'è andata…"></td>
+      <td class="noprint" style="white-space:nowrap"><button class="mini" data-f="su" title="Su">↑</button><button class="mini" data-f="giu" title="Giù">↓</button><button class="x" data-f="via" title="Togli">✕</button></td>
+    </tr>`).join("") + "</tbody>";
+}
+function legaProgramma(c) {
+  document.querySelectorAll("#prog tr[data-p]").forEach(r => {
+    const p = c.programma.find(x => x.id === r.dataset.p);
+    r.querySelectorAll("input[data-f],select[data-f]").forEach(inp => inp.onchange = () => {
+      p[inp.dataset.f] = inp.value; if (inp.dataset.f === "stato") { inp.dataset.s = p.stato; if (p.stato === "fatto" && !p.data) p.data = oggi(); aggiornaObiettivo(c, p.obiettivo); }
+      salva(); if (inp.dataset.f === "stato") mostraClasse();
+    });
+    const sposta = d => { const i = c.programma.indexOf(p), j = i + d; if (j < 0 || j >= c.programma.length) return; c.programma.splice(i, 1); c.programma.splice(j, 0, p); salva(); mostraClasse(); };
+    r.querySelector('[data-f="su"]').onclick = () => sposta(-1);
+    r.querySelector('[data-f="giu"]').onclick = () => sposta(1);
+    r.querySelector('[data-f="via"]').onclick = () => { c.programma = c.programma.filter(x => x !== p); salva(); mostraClasse(); };
+  });
+}
+function aggiornaObiettivo(c, oid) {
+  const o = c.obiettivi.find(x => x.id === oid); if (!o) return;
+  const l = c.programma.filter(p => p.obiettivo === oid); if (!l.length) return;
+  o.stato = l.every(p => p.stato === "fatto") ? "fatto" : (l.some(p => p.stato !== "da fare") ? "in corso" : o.stato === "fatto" ? "in corso" : o.stato);
+}
+function apriCerca(c) {
+  const box = $("#cerca"); box.classList.remove("nascosto");
+  box.innerHTML = `<div style="display:flex;gap:8px"><input id="q" placeholder="Cerca un'attività: salute, passato prossimo, escape room…" autocomplete="off"><button id="chiudiCerca">Chiudi</button></div>
+    <div class="risultati" id="ris"></div>`;
+  const q = $("#q"), ris = $("#ris");
+  const disegna = () => {
+    const t = q.value.trim().toLowerCase();
+    const l = CAT.filter(x => !t || (x.titolo + " " + x.sezione + " " + x.desc + " " + x.livello + " " + x.href).toLowerCase().includes(t)).slice(0, 80);
+    ris.innerHTML = CAT.length ? l.map(x => `<div class="ris"><div><a href="${h(link(x.href))}" target="_blank">${h(x.titolo)}</a> ${x.livello ? `<span class="liv">${h(x.livello)}</span>` : ""}
+      <span class="fonte">${h(x.sezione)} · ${h(fonteBreve(x.href))}</span></div><button class="mini" data-h="${h(x.href)}">+ Aggiungi</button></div>`).join("") || '<p class="piccolo">Nessuna attività trovata.</p>'
+      : '<p class="piccolo">Non riesco a leggere l\'elenco delle attività (apri la pagina dal sito, non dal file).</p>';
+    ris.querySelectorAll("button[data-h]").forEach(b => b.onclick = () => {
+      const href = b.dataset.h; const o = c.obiettivi.find(o => o.attivita.includes(href));
+      const lc = CATMAP[href] && CATMAP[href].livello, lg = o ? o.livello || "" : (filtroGruppo || (c.livelli.find(l => lc && lc.includes(l)) || ""));
+      c.programma.push({ id: nuovoId(), href, titolo: titolo(href), stato: "da fare", turno: turnoBase(c), livello: lg, data: "", obiettivo: o ? o.id : "", note: "" });
+      salva(); b.textContent = "✓ Aggiunta"; b.disabled = true;
+      document.querySelector("#prog").innerHTML = programmaHtml(c); legaProgramma(c);
+    });
+  };
+  q.oninput = disegna; disegna(); q.focus();
+  $("#chiudiCerca").onclick = () => box.classList.add("nascosto");
+}
+
+/* ---------- vista: attività e fonti ---------- */
+function mostraFonti() {
+  const el = $("#vFonti");
+  const tipi = [...new Set(CAT.map(x => fonte(x.href)[0]))];
+  el.innerHTML = `<p class="piccolo">Tutte le attività del sito, con il livello e la fonte: da quale libro sono tratti gli argomenti, oppure se sono materiali creati da noi.
+     Dai libri si prendono solo gli argomenti: testi ed esercizi sono sempre scritti nuovi.</p>
+    <div class="barra"><input id="qf" placeholder="Cerca…" style="max-width:280px">
+      <select id="tf" style="max-width:240px"><option value="">Tutte le fonti</option>${tipi.map(t => `<option value="${h(t)}">${h(tipoFonte(t))}</option>`).join("")}</select>
+      <button id="xlsFonti">⬇️ Excel</button><button id="docFonti">⬇️ Word</button><button onclick="window.print()">🖨️ Stampa</button></div>
+    <p class="piccolo" id="nf"></p>
+    <div class="tab-wrap"><table><thead><tr><th>Attività</th><th>Livello</th><th>Sezione del sito</th><th>Fonte</th></tr></thead><tbody id="tbf"></tbody></table></div>`;
+  const disegna = () => {
+    const l = righeFonti();
+    $("#nf").textContent = l.length + " attività";
+    $("#tbf").innerHTML = l.map(r => `<tr><td><a href="${h(link(r.href))}" target="_blank">${h(r.titolo)}</a></td><td>${h(r.livello)}</td><td>${h(r.sezione)}</td>
+      <td>${h(r.tipo)}<span class="fonte">${h(r.fonte)}${r.nota ? " · " + h(r.nota) : ""}</span></td></tr>`).join("") ||
+      `<tr><td class="piccolo">${CAT.length ? "Nessuna attività." : "Non riesco a leggere l'elenco delle attività."}</td></tr>`;
+  };
+  $("#qf").oninput = disegna; $("#tf").onchange = disegna; disegna();
+  $("#xlsFonti").onclick = () => scaricaXlsx([["Attività e fonti", [["Attività", "Livello", "Sezione", "Tipo di fonte", "Fonte", "Nota", "Indirizzo"],
+    ...righeFonti().map(r => [r.titolo, r.livello, r.sezione, r.tipo, r.fonte, r.nota, "https://italianol2sai.github.io/" + r.href.replace(/^https?:\/\/italianol2sai\.github\.io\//, "")])]]], "Attività e fonti");
+  $("#docFonti").onclick = () => scaricaDoc("Attività del sito e fonti", tabellaHtml(["Attività", "Livello", "Sezione", "Fonte"], righeFonti().map(r => [r.titolo, r.livello, r.sezione, r.tipo + ": " + r.fonte])), "Attività e fonti");
+}
+function righeFonti() {
+  const t = ($("#qf") && $("#qf").value || "").trim().toLowerCase(), tf = $("#tf") ? $("#tf").value : "";
+  return CAT.map(x => { const f = fonte(x.href); return { href: x.href, titolo: x.titolo, livello: x.livello, sezione: x.sezione, tipo: tipoFonte(f[0]), t: f[0], fonte: f[1], nota: f[2] }; })
+    .filter(r => (!tf || r.t === tf) && (!t || (r.titolo + " " + r.sezione + " " + r.fonte + " " + r.livello).toLowerCase().includes(t)));
+}
+
+/* ---------- esportare ---------- */
+function righeSillabo(c) { return c.obiettivi.map(o => [o.livello || "tutti", o.area, o.testo, o.stato, o.attivita.map(titolo).join("; ")]); }
+function righeProgramma(c) {
+  return c.programma.map((p, i) => { const o = c.obiettivi.find(x => x.id === p.obiettivo);
+    return [i + 1, p.data || "", p.turno || "", p.livello || "tutti", p.href ? titolo(p.href) : p.titolo, p.href ? (CATMAP[p.href] || {}).livello || "" : "", o ? o.testo : "", p.stato, p.note || "", p.href ? fonteBreve(p.href).replace(/^\S+ /, "") : "Fuori dal sito", p.href ? (/^https?:/.test(p.href) ? p.href : "https://italianol2sai.github.io/" + p.href) : ""]; });
+}
+const INT_S = ["Livello", "Area", "Obiettivo", "Stato", "Attività del sito"];
+const INT_P = ["#", "Data", "Turno", "Gruppo", "Attività", "Livello", "Obiettivo del sillabo", "Stato", "Note", "Fonte", "Indirizzo"];
+function datiClasse(c) { return [["Classe", c.nome], ["Sede", c.sede], ["Livelli", c.livelli.map(nomeLiv).join(", ")], ["Anno", c.anno], ["Docenti", c.docenti], ["Turno", c.turno === "entrambi" ? "mattina e pomeriggio" : c.turno], ["Orario", c.orario], ["Note", c.note], ["Esportato il", oggi()]]; }
+function nomeFoglio(s, usati) { let n = String(s).replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 28) || "Foglio"; let k = n, i = 2; while (usati.has(k)) k = n.slice(0, 25) + " " + i++; usati.add(k); return k; }
+function esportaExcel(classi, nome) {
+  const fogli = [];
+  if (classi.length > 1) fogli.push(["Riepilogo", [["Classe", "Sede", "Livelli", "Anno", "Docenti", "Turno", "Obiettivi fatti", "Obiettivi totali", "Attività fatte", "Attività totali"],
+    ...classi.map(c => { const s = percentuale(c.obiettivi), p = percentuale(c.programma); return [c.nome, c.sede, c.livelli.join(" + "), c.anno, c.docenti, c.turno || "", s.f, s.n, p.f, p.n]; })]]);
+  classi.forEach(c => {
+    const pre = classi.length > 1 ? c.nome + " · " : "";
+    fogli.push([pre + "Sillabo", [...datiClasse(c), [], INT_S, ...righeSillabo(c)]]);
+    fogli.push([pre + "Programma", [INT_P, ...righeProgramma(c)]]);
+  });
+  scaricaXlsx(fogli, nome);
+}
+function scaricaXlsx(fogli, nome) {
+  if (window.XLSX) {
+    const wb = XLSX.utils.book_new(), usati = new Set();
+    fogli.forEach(([n, righe]) => { const ws = XLSX.utils.aoa_to_sheet(righe);
+      ws["!cols"] = (righe.find(r => r.length > 3) || righe[0] || []).map((_, i) => ({ wch: Math.min(60, Math.max(8, ...righe.map(r => String(r[i] == null ? "" : r[i]).length))) }));
+      XLSX.utils.book_append_sheet(wb, ws, nomeFoglio(n, usati)); });
+    XLSX.writeFile(wb, nome + ".xlsx"); avviso("⬇️ File Excel scaricato");
+  } else { // senza internet: un file .xls che Excel apre lo stesso
+    const corpo = fogli.map(([n, r]) => `<h2>${h(n)}</h2>` + tabellaHtml(r[0], r.slice(1))).join("");
+    scarica(new Blob(["﻿<html><head><meta charset='utf-8'></head><body>" + corpo + "</body></html>"], { type: "application/vnd.ms-excel" }), nome + ".xls");
+  }
+}
+function tabellaHtml(intest, righe) {
+  return `<table border="1" cellpadding="5" style="border-collapse:collapse;font-family:Calibri,Arial;font-size:11pt"><tr>${intest.map(x => `<th style="background:#e8f3f1">${h(x)}</th>`).join("")}</tr>` +
+    righe.map(r => `<tr>${r.map(x => `<td>${h(x)}</td>`).join("")}</tr>`).join("") + "</table>";
+}
+function esportaWord(classi, nome) {
+  const corpo = classi.map(c => `<h1>${h(c.nome)}</h1>
+    <p>${datiClasse(c).filter(r => r[1]).map(r => `<b>${h(r[0])}:</b> ${h(r[1])}`).join("<br>")}</p>
+    <h2>Sillabo</h2>${c.obiettivi.length ? tabellaHtml(INT_S, righeSillabo(c)) : "<p>(vuoto)</p>"}
+    <h2>Programma</h2>${c.programma.length ? tabellaHtml(["#", "Data", "Turno", "Gruppo", "Attività", "Obiettivo", "Stato", "Note", "Fonte"], righeProgramma(c).map(r => [r[0], r[1], r[2], r[3], r[4], r[6], r[7], r[8], r[9]])) : "<p>(vuoto)</p>"}`).join('<br style="page-break-before:always">');
+  scaricaDoc(nome, corpo, nome);
+}
+function scaricaDoc(titoloDoc, corpo, nome) {
+  const doc = `﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${h(titoloDoc)}</title>
+    <style>body{font-family:Calibri,Arial;font-size:11pt} h1{font-size:18pt;color:#0f766e} h2{font-size:14pt;margin-top:18pt}</style></head><body>${corpo}</body></html>`;
+  scarica(new Blob([doc], { type: "application/msword" }), nome + ".doc"); avviso("⬇️ File Word scaricato");
+}
+function scarica(blob, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function salvaFile() {
+  scarica(new Blob([JSON.stringify({ tipo: "classi-docenti-italianol2sai", salvato: new Date().toISOString(), classi: D.classi }, null, 1)], { type: "application/json" }), "classi-docenti-" + oggi() + ".json");
+  avviso("💾 File salvato: mandalo a Claude nella chat per metterlo sul sito");
+}
+$("#fileApri").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); if (!Array.isArray(j.classi)) throw 0;
+    if (!confirm("Sostituire le classi di questo browser con quelle del file (" + j.classi.length + " classi)?")) return;
+    D.classi = j.classi; D.classi.forEach(sistema); salva(); vista("classi"); avviso("📂 Classi caricate dal file");
+  } catch (err) { avviso("⚠️ Questo file non è un file delle classi"); }
+  e.target.value = "";
+};
+function chiediClaude(c) {
+  const testo = `Claude, aiutami con il programma della classe «${c.nome}» (classe ${c.livelli.length > 1 ? "mista " : ""}${c.livelli.join(" + ") || "livello non scelto"}${c.sede ? ", " + c.sede : ""}${c.turno ? ", " + c.turno : ""}${c.orario ? ", " + c.orario : ""}).
+Sillabo:
+${c.obiettivi.map(o => "- [" + o.stato + "] " + (o.livello ? o.livello + " · " : "") + o.area + ": " + o.testo).join("\n") || "(vuoto)"}
+Programma:
+${c.programma.map((p, i) => (i + 1) + ". [" + p.stato + "] " + (p.data ? p.data + " " : "") + (p.turno ? "(" + p.turno + ") " : "") + (p.livello ? "[gruppo " + p.livello + "] " : "") + (p.href ? titolo(p.href) + " (" + p.href + ")" : p.titolo) + (p.note ? " — " + p.note : "")).join("\n") || "(vuoto)"}
+Note: ${c.note || "-"}
+Cosa mi proponi per le prossime lezioni? Se serve, aggiorna la classe sul sito (docenti/classi.js).`;
+  const fatto = () => avviso("🤖 Testo copiato: incollalo nella chat del progetto con Claude");
+  if (navigator.clipboard) navigator.clipboard.writeText(testo).then(fatto, () => mostraTesto(testo)); else mostraTesto(testo);
+}
+function mostraTesto(t) { const box = $("#cerca"); box.classList.remove("nascosto"); box.innerHTML = `<p class="piccolo">Copia questo testo e incollalo nella chat con Claude:</p><textarea style="min-height:200px">${h(t)}</textarea><button onclick="this.parentNode.classList.add('nascosto')">Chiudi</button>`; }
+
+/* ---------- navigazione ---------- */
+function vista(v) {
+  $("#vClassi").classList.toggle("nascosto", v !== "classi");
+  $("#vClasse").classList.toggle("nascosto", v !== "classe");
+  $("#vFonti").classList.toggle("nascosto", v !== "fonti");
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.v === v || (v === "classe" && t.dataset.v === "classi"))));
+  if (v === "classi") { corrente = null; try { history.replaceState(null, "", location.pathname); } catch (e) {} mostraClassi(); }
+  if (v === "classe") mostraClasse();
+  if (v === "fonti") { try { history.replaceState(null, "", "#fonti"); } catch (e) {} mostraFonti(); }
+  window.scrollTo(0, 0);
+}
+function mostra() { const id = location.hash.slice(1); if (id === "fonti") vista("fonti"); else if (id && D.classi.some(c => c.id === id)) apri(id); else vista("classi"); }
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => vista(t.dataset.v));
+function avvia() {
+carica(); mostra();
+caricaCatalogo().then(() => { if (!$("#vClasse").classList.contains("nascosto")) mostraClasse(); if (!$("#vFonti").classList.contains("nascosto")) mostraFonti(); });
+}
+$("#fChiave").onsubmit = async e => { e.preventDefault(); $("#errChiave").textContent = "Controllo…";
+  if (!await entra($("#pw").value, $("#ricorda").checked)) $("#errChiave").textContent = "❌ Password sbagliata"; };
+$("#esci").onclick = e => { e.preventDefault(); try { localStorage.removeItem("docenti-pw"); localStorage.removeItem(CHIAVE); } catch (x) {} location.reload(); };
+(async () => { let pw = null; try { pw = localStorage.getItem("docenti-pw"); } catch (e) {} if (pw && await entra(pw, false)) return; $("#pw").focus(); })();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+/* Sillabo di base per livello, usato dalla pagina docenti.
+   Ogni obiettivo: [area, obiettivo, [attività del sito collegate]].
+   Gli indirizzi sono quelli di elenco.html. Quando si crea una classe, il sillabo del livello
+   viene COPIATO nella classe: poi i docenti possono togliere, aggiungere o cambiare gli obiettivi. */
+window.SILLABO = {
+ "A0": { nome: "Pre-A1 · Alfabetizzazione", obiettivi: [
+  ["Leggere e scrivere", "Riconoscere e scrivere le lettere (maiuscolo)", ["alfabeto/"]],
+  ["Leggere e scrivere", "Le lettere ponte L M N R", ["lettere-ponte/"]],
+  ["Leggere e scrivere", "Leggere le sillabe facili", ["sillabe/"]],
+  ["Leggere e scrivere", "Leggere le sillabe difficili (TRA, BL, GN, GLI…)", ["sillabe-difficili/", "suoni/"]],
+  ["Comunicare", "Salutare e presentarsi", ["saluti/", "alfa-ciao-io-sono/"]],
+  ["Comunicare", "Dire e scrivere i miei dati", ["dati-personali/"]],
+  ["Comunicare", "In classe: chiedere aiuto, dire «non ho capito»", ["in-classe/", "alfa-vado-al-corso/"]],
+  ["Comunicare", "Descrivere me stesso e le emozioni", ["alfa-mi-descrivo/", "alfa-le-mie-emozioni/"]],
+  ["Lessico", "I numeri", ["numeri/"]],
+  ["Lessico", "I colori", ["colori/", "parole/colori-numeri-emozioni.html"]],
+  ["Lessico", "Le ore, i giorni e i mesi; la mia giornata", ["ore-giorni/", "alfa-la-mia-giornata/"]],
+  ["Vivere in Italia", "Gli euro e la spesa", ["euro/", "alfa-faccio-la-spesa/"]],
+  ["Vivere in Italia", "Leggere i cartelli e chiedere la strada", ["cartelli/", "alfa-mi-scusi-dove/", "alfa-in-giro-per-la-citta/"]],
+  ["Vivere in Italia", "La salute: dire dove fa male", ["alfa-la-mia-salute/"]],
+  ["Vivere in Italia", "La casa e cercare casa", ["alfa-la-mia-casa/", "alfa-cerco-casa/"]],
+  ["Vivere in Italia", "Il lavoro: cercare lavoro, i mestieri", ["alfa-cerco-lavoro/", "alfa-quale-lavoro/"]],
+  ["Comunicare", "Dire cosa faccio domani", ["alfa-cosa-fai-domani/"]],
+  ["Ripasso", "Ripasso giocato: escape room", ["missione-alfa/"]],
+  ["Verifica", "Verifica finale A0", ["esami/a0-1.html"]]
+ ]},
+ "A1": { nome: "A1", obiettivi: [
+  ["Comunicare", "Salutare, presentarsi, dire la nazionalità", ["saluti/", "percorso-a1-a2/unita-01.html", "eserciziario-a1/scheda-01.html"]],
+  ["Comunicare", "Descrivere una persona", ["aggettivi/", "letture/indovina-chi.html", "eserciziario-a1/scheda-02.html"]],
+  ["Comunicare", "Fare domande", ["domande/", "frase-minima/"]],
+  ["Comunicare", "Parlare della famiglia", ["possessivi/", "letture/famiglia.html", "eserciziario-a1/scheda-07.html", "missione-famiglia/"]],
+  ["Comunicare", "Raccontare la giornata", ["presente/", "riflessivi/", "letture/giornata.html", "eserciziario-a1/scheda-09.html"]],
+  ["Comunicare", "Dire che ore sono", ["orologio/", "orologio/test.html"]],
+  ["Comunicare", "Dire cosa mi piace; il tempo libero", ["mi-piace/", "tempo-libero/", "eserciziario-a1/scheda-05.html"]],
+  ["Comunicare", "Il tempo che fa", ["tempo/"]],
+  ["Grammatica", "Nomi e articoli", ["nomi-articoli/", "grammatica/nomi-irregolari.html"]],
+  ["Grammatica", "Il presente (regolari, irregolari, -care/-gare)", ["presente/", "grammatica/verbi-care-gare.html"]],
+  ["Grammatica", "Questo e quello; c'è e ci sono", ["questo-quello/", "ce-ci-sono/"]],
+  ["Grammatica", "Le preposizioni", ["preposizioni/", "grammatica/preposizioni-luogo.html", "grammatica/preposizioni-tempo.html"]],
+  ["Grammatica", "I verbi modali (potere, volere, dovere)", ["modali/"]],
+  ["Grammatica", "Il passato prossimo (prime frasi)", ["passato-prossimo/"]],
+  ["Grammatica", "I pronomi diretti e indiretti", ["pronomi/"]],
+  ["Vivere in Italia", "La casa e il condominio", ["parole/casa.html", "condominio/", "eserciziario-a1/scheda-06.html", "missione-casa/"]],
+  ["Vivere in Italia", "Fare la spesa, al bar, al ristorante", ["mercato/", "bar/", "ristorante/", "eserciziario-a1/scheda-08.html", "missione-cucina/"]],
+  ["Vivere in Italia", "I vestiti e i negozi", ["abbigliamento/", "parole/vestiti.html", "eserciziario-a1/scheda-10.html", "missione-vestiti/"]],
+  ["Vivere in Italia", "La città, la strada, i mezzi", ["autobus/", "treno/", "dove-vado/", "grammatica/mappa-gioco.html", "eserciziario-a1/scheda-11.html", "missione-citta/"]],
+  ["Vivere in Italia", "La salute: telefono, medico, farmacia, CUP", ["telefono/", "corpo-dottore/", "farmacia/", "cup-specialisti/", "eserciziario-a1/scheda-13.html"]],
+  ["Vivere in Italia", "Il lavoro: i mestieri, cercare lavoro", ["che-lavoro-fai/", "cercare-lavoro/", "eserciziario-a1/scheda-04.html", "missione-lavoro/"]],
+  ["Vivere in Italia", "Documenti e uffici: codice fiscale, CIE, autocertificazione", ["codice-fiscale/", "cie/", "autocertificazione/", "eserciziario-a1/scheda-15.html", "eserciziario-a1/scheda-16.html"]],
+  ["Vivere in Italia", "Feste e tradizioni", ["feste/", "eserciziario-a1/scheda-18.html", "eserciziario-a1/scheda-19.html"]],
+  ["Verifica", "Verifica finale A1", ["esami/a1-1.html", "esami/a1-2.html"]]
+ ]},
+ "A2": { nome: "A2", obiettivi: [
+  ["Comunicare", "Raccontare al passato (passato prossimo)", ["passato-prossimo/", "a2-la-mia-storia/", "in-vacanza/", "percorso-a1-a2/unita-06.html"]],
+  ["Comunicare", "Raccontare e descrivere com'era (imperfetto)", ["a2-racconti/", "a2-come-eravamo/", "percorso-a1-a2/unita-09.html"]],
+  ["Comunicare", "Esprimere desideri e chiedere con cortesia (condizionale)", ["a2-i-desideri/"]],
+  ["Comunicare", "Parlare di progetti e futuro", ["a2-i-progetti/", "grammatica/futuro-imminente.html", "a2-cambiare-vita/"]],
+  ["Grammatica", "Comparativi e superlativi", ["grammatica/comparativi.html"]],
+  ["Grammatica", "Buono, bello e gli indefiniti", ["grammatica/buono-bello-indefiniti.html"]],
+  ["Grammatica", "Imperativo con i pronomi", ["grammatica/imperativo-pronomi.html"]],
+  ["Grammatica", "Si impersonale e verbi reciproci", ["grammatica/impersonale-reciproci.html"]],
+  ["Grammatica", "Nomi alterati e avverbi di modo", ["grammatica/nomi-alterati-avverbi.html"]],
+  ["Vivere in Italia", "La salute e il medico", ["a2-la-salute/", "letture/dottore.html", "missione-salute/"]],
+  ["Vivere in Italia", "La casa: cercare casa, convivenza, quartiere", ["a2-la-convivenza/", "cercare-casa/", "centro-periferia/"]],
+  ["Vivere in Italia", "Il lavoro: CV, colloquio, contratto, busta paga", ["a2-il-lavoro/", "curriculum/", "colloquio-contratti/", "busta-paga/", "letture/lavoro.html"]],
+  ["Vivere in Italia", "Gli uffici: posta, banca, Comune, questura, tasse", ["posta-banca/", "comune-questura/", "tasse/"]],
+  ["Vivere in Italia", "Viaggiare: aereo, albergo, treno", ["aereo-viaggi/", "albergo/", "percorso-a1-a2/unita-08.html"]],
+  ["Educazione civica", "Lo Stato, gli enti locali, l'Unione europea, le feste civili", ["stato-italiano/", "enti-locali/", "unione-europea/", "feste-repubblica/"]],
+  ["Lessico", "Il tempo, la tecnologia, l'ambiente", ["a2-il-tempo/", "a2-la-tecnologia/", "a2-l-ambiente/"]],
+  ["Verifica", "Verifica finale A2 e simulazioni d'esame", ["esami/a2-1.html", "esami/a2-2.html", "esami/a2-integrazione-1.html", "verifica-a2/"]]
+ ]},
+ "B1": { nome: "B1", obiettivi: [
+  ["Comunicare", "Raccontare fatti di cronaca", ["b1-cronaca/"]],
+  ["Comunicare", "Esprimere desideri e ipotesi: vacanze e tempo libero", ["b1-vacanze/", "b1-tempo-libero/", "b1-libri-viaggi/"]],
+  ["Comunicare", "Spiegare un problema e chiedere una soluzione", ["b1-problemi/", "b1-la-denuncia/"]],
+  ["Grammatica", "Ci, ne e i pronomi relativi", ["avanzato/b1-ci-ne-relativi.html"]],
+  ["Vivere in Italia", "Il lavoro e i diritti", ["b1-lavoro/", "b1-diritti-lavoro/", "b1-elettricista/", "b1-trasferirsi/", "b1-mediatrice/"]],
+  ["Vivere in Italia", "La scuola, lo studio, la famiglia", ["b1-studiando/", "b1-scuola-famiglia/", "b1-scuola-superiore/"]],
+  ["Vivere in Italia", "Il mondo digitale", ["b1-mondo-digitale/"]],
+  ["Educazione civica", "La cittadinanza italiana", ["b1-cittadinanza/", "b1-esame-cittadinanza/", "missione-civica/"]],
+  ["Verifica", "Verifica finale B1 e simulazioni (anche cittadinanza)", ["esami/b1-1.html", "esami/b1-2.html", "esami/b1-standard-1.html", "esami/b1-cittadinanza-1.html", "esami/b1-cittadinanza-2.html"]]
+ ]}
+};
