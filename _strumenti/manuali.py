@@ -55,6 +55,8 @@ def sf_righe(liv, elenco):
     righe = []
     for i, (nome, cart) in enumerate(elenco, 1):
         righe.append(("Unità %d · %s" % (i, nome), unita(cart)))
+    t = "taboo/%s.html" % {"Alfa": "alfa"}.get(liv, liv.lower())
+    righe.append(("Gioco di classe: taboo al contrario (tutte le unità)", [("🗣️ Gioca o stampa", t)] if os.path.exists(t) else []))
     return righe
 
 ALTRI = [
@@ -85,6 +87,11 @@ def blocco(titolo_, liv, righe, aperto=False):
             % (" open" if aperto else "", html.escape(titolo_), liv, fatte, len(righe), "".join(riga(n, l) for n, l in righe)))
 
 corpo = "".join(blocco(t, liv, sf_righe(liv, el), True) for t, (liv, el) in SF.items())
+# giochi di classe «taboo al contrario» (_strumenti/taboo.py) in fondo al manuale
+TABOO_ALTRI = {"Italiano anch'io (Ornimi) · eserciziario A1": "taboo/eserciziario-a1.html"}
+for t_, liv_, r_ in ALTRI:
+    if t_ in TABOO_ALTRI and os.path.exists(TABOO_ALTRI[t_]):
+        r_.append(("Gioco di classe: taboo al contrario (tutte le schede)", [("🗣️ Gioca o stampa", TABOO_ALTRI[t_])]))
 corpo += "".join(blocco(t, liv, r) for t, liv, r in ALTRI)
 
 PAGINA = """<!doctype html>
