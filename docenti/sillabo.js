@@ -1,13 +1,38 @@
 /* Sillabi di base per livello (2026-11-30, Erila: «i sillabi me li devi creare tu per livello»).
-   Fonti ufficiali, riassunte in parole semplici:
-   - ALFA: «Sillabo per la progettazione di percorsi sperimentali di apprendimento a livello Alfa», a cura di P. Casi e F. Minuz, Enti certificatori dell'italiano L2.
+   Riferimento generale (Erila: «informati da ALSILMA»): ALSILMA, versione italiana della Guida LASLLIAM del Consiglio d'Europa
+   (Loescher 2024, Quaderni della Ricerca 80; sillabo e repertori nel n. 81, Minuz, Rocca, Borri). Quattro livelli:
+   1 = Alfa basso, 2 = Alfa alto, 3 ≈ Pre-A1, 4 ≈ A1. Fonti per livello, riassunte in parole semplici:
+   - ALFAB (Alfa basso, ALSILMA 1): «Sillabo per la progettazione di percorsi sperimentali di apprendimento a livello Alfa basso», basato su ALSILMA, a cura di P. Casi e F. Minuz (maggio 2024).
+   - ALFA (Alfa alto, ALSILMA 2): «Sillabo per la progettazione di percorsi sperimentali di apprendimento a livello Alfa», a cura di P. Casi e F. Minuz, Enti certificatori dell'italiano L2.
    - A0 (Pre-A1): «Sillabo per la progettazione di percorsi sperimentali di alfabetizzazione e apprendimento della lingua italiana a livello Pre A1», Enti certificatori dell'italiano L2 (2016).
    - A1, A2: «Linee guida per la progettazione dei percorsi di alfabetizzazione e di apprendimento della lingua italiana» (MIUR, livelli A1 e A2 del QCER).
    - B1: non c'è un sillabo ministeriale: descrittori del QCER e «Profilo della lingua italiana» (Spinelli, Parizzi 2010), con i temi dell'esame B1 per la cittadinanza.
    Ogni obiettivo: [area, obiettivo, [attività del sito che aiutano]]. Gli indirizzi sono quelli di elenco.html.
    Nella pagina docenti la scheda «Sillabi» permette di integrarli; quando si crea una classe il sillabo del livello viene COPIATO nella classe. */
 window.SILLABO = {
- "ALFA": { nome: "Alfa · analfabeti", ore: "300 ore", fonte: "Sillabo Alfa (Enti certificatori dell'italiano L2, a cura di Casi e Minuz)", obiettivi: [
+ "ALFAB": { nome: "Alfa basso · ALSILMA livello 1", ore: "150 ore + 30 di alfabetizzazione (gruppi di 6-10)", fonte: "ALSILMA livello 1 · Sillabo Alfa basso basato su ALSILMA (a cura di Casi e Minuz, 2024)", obiettivi: [
+  ["Ascolto", "Capire un'informazione chiave (per esempio il giorno), se si parla chiaro, piano e ripetendo", ["ore-giorni/", "saluti/"]],
+  ["Ascolto", "Capire di cosa parla un breve dialogo su cose familiari, detto molto lentamente", ["alfa-ciao-io-sono/"]],
+  ["Lettura", "Trovare un'informazione in testi brevissimi con parole isolate e immagini (insegne, orari, etichette)", ["cartelli/"]],
+  ["Interazione orale e scritta", "Rispondere a domande semplici su di sé (età, famiglia, lavoro) con una parola o una formula", ["dati-personali/", "alfa-ciao-io-sono/"]],
+  ["Interazione orale e scritta", "Salutare, presentarsi, scusarsi, dire «non ho capito»", ["saluti/", "in-classe/"]],
+  ["Interazione orale e scritta", "Dire dove fa male; dire cosa piace", ["alfa-la-mia-salute/", "alfa-le-mie-emozioni/"]],
+  ["Interazione orale e scritta", "Compilare un modulo copiando i propri dati; rispondere a un messaggio copiando formule", ["dati-personali/"]],
+  ["Produzione orale", "Dire parole isolate o formule memorizzate, di solito per rispondere a domande", ["alfa-ciao-io-sono/"]],
+  ["Produzione scritta", "Copiare da un modello liste di parole (la spesa) o una data", ["alfa-faccio-la-spesa/", "ore-giorni/"]],
+  ["Alfabetizzazione", "Abilità grafo-visive: tenere la penna, tracciare segni, usare anche il telefono per scrivere", ["alfabeto/"]],
+  ["Alfabetizzazione", "Scrivere da sinistra a destra; scrivere il proprio nome e la firma", ["alfabeto/", "dati-personali/"]],
+  ["Alfabetizzazione", "Consapevolezza fonologica: sentire i suoni e dividere le parole in sillabe", ["lettere-ponte/", "sillabe/"]],
+  ["Alfabetizzazione", "Leggere e scrivere parole semplici (CASA, LUNA)", ["sillabe/"]],
+  ["Lessico e temi", "Dati personali e documenti (permesso di soggiorno, codice fiscale, tessera sanitaria)", ["dati-personali/", "codice-fiscale/"]],
+  ["Lessico e temi", "Cibo, telefono, famiglia, casa", ["alfa-faccio-la-spesa/", "alfa-la-mia-casa/"]],
+  ["Lessico e temi", "Lavoro: mestieri, dispositivi di sicurezza, orari, colleghi", ["alfa-quale-lavoro/", "alfa-cerco-lavoro/"]],
+  ["Lessico e temi", "Trasporti, salute, scuola, uffici pubblici", ["alfa-in-giro-per-la-citta/", "alfa-la-mia-salute/", "alfa-vado-al-corso/"]],
+  ["Lessico e temi", "Giorni, ora e numeri fino a 10", ["numeri/", "ore-giorni/"]],
+  ["Grammatica (solo formule)", "Formule come MI CHIAMO; IO e TU; le parole per chiedere CHI, CHE COSA, QUANTO, COME, DOVE (senza spiegare la grammatica)", ["saluti/", "domande/"]],
+  ["Verifica", "Ripasso giocato", ["missione-alfa/"]]
+ ]},
+ "ALFA": { nome: "Alfa alto · ALSILMA livello 2", ore: "300 ore", fonte: "ALSILMA livello 2 · Sillabo Alfa (Enti certificatori dell'italiano L2, a cura di Casi e Minuz, 2018)", obiettivi: [
   ["Ascolto", "Capire informazioni chiave e indicazioni semplici, se si parla piano e si ripete", ["saluti/", "in-classe/"]],
   ["Ascolto", "Seguire un breve dialogo su temi familiari", ["alfa-ciao-io-sono/", "alfa-vado-al-corso/"]],
   ["Lettura", "Riconoscere parole isolate e formule molto comuni con l'aiuto di immagini (insegne, orari, etichette)", ["cartelli/", "alfa-mi-scusi-dove/"]],
@@ -35,7 +60,7 @@ window.SILLABO = {
   ["Grammatica (solo formule)", "Le parole per chiedere: CHI, CHE COSA, COME, QUANTO, QUANDO, DOVE", ["domande/"]],
   ["Verifica", "Verifica finale e ripasso giocato", ["esami/a0-1.html", "missione-alfa/"]]
  ]},
- "A0": { nome: "Pre-A1", ore: "100-150 ore", fonte: "Sillabo Pre-A1 (Enti certificatori dell'italiano L2, 2016)", obiettivi: [
+ "A0": { nome: "Pre-A1 · ALSILMA livello 3", ore: "100-150 ore", fonte: "ALSILMA livello 3 · Sillabo Pre-A1 (Enti certificatori dell'italiano L2, 2016)", obiettivi: [
   ["Ascolto", "Capire indicazioni semplici, se si parla piano", ["in-classe/", "alfa-mi-scusi-dove/"]],
   ["Ascolto", "Capire domande semplici su identità, famiglia e giornata", ["saluti/", "alfa-la-mia-giornata/"]],
   ["Lettura", "Leggere frasi isolate con parole semplici; brevi messaggi su sé e la famiglia", ["alfa-ciao-io-sono/", "alfa-mi-descrivo/"]],
@@ -65,7 +90,7 @@ window.SILLABO = {
   ["Grammatica", "Frasi semplici, unite con E e O", ["frase-minima/"]],
   ["Verifica", "Verifica finale e ripasso giocato", ["esami/a0-1.html", "missione-alfa/"]]
  ]},
- "A1": { nome: "A1", ore: "100 ore di didattica", fonte: "Linee guida MIUR per i percorsi di alfabetizzazione e apprendimento dell'italiano (livello A1)", obiettivi: [
+ "A1": { nome: "A1 · ALSILMA livello 4", ore: "100 ore di didattica", fonte: "ALSILMA livello 4 · Linee guida MIUR per i percorsi di alfabetizzazione e apprendimento dell'italiano (livello A1)", obiettivi: [
   ["Ascolto", "Capire brevi domande su identità, famiglia e azioni quotidiane", ["saluti/", "percorso-a1-a2/unita-01.html"]],
   ["Ascolto", "Capire brevi messaggi e annunci (stazione, autobus)", ["treno/", "autobus/"]],
   ["Ascolto", "Capire le istruzioni per compilare un modulo", ["codice-fiscale/"]],
