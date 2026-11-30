@@ -37,7 +37,7 @@ def aggiungi(testo):
 def main():
     cambiati = 0
     for cartella, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d != "_strumenti"]
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("_strumenti", "docenti")]  # docenti/ ha la sua app
         for nome in files:
             if not nome.endswith(".html"):
                 continue
