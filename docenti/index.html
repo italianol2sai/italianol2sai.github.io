@@ -69,6 +69,7 @@ td.n{color:var(--muted);width:28px} td.att a{font-weight:600}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 .nascosto{display:none!important}
+#statoOnline[data-s=ok]{color:var(--done)} #statoOnline[data-s=err]{color:var(--doing);font-weight:600}
 .chiave{max-width:420px;margin:12vh auto 0;padding:0 16px}
 .livs{display:flex;flex-wrap:wrap;gap:6px 14px}.livs label{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--ink)}.livs input{width:auto}
 h3.gruppo{color:var(--accent);font-size:17px;text-transform:none;letter-spacing:0;border-bottom:2px solid var(--accent);padding-bottom:2px;margin-top:22px}
@@ -86,7 +87,7 @@ h3.gruppo{color:var(--accent);font-size:17px;text-transform:none;letter-spacing:
   <button class="primo" type="submit">Entra</button> <span id="errChiave" class="piccolo"></span></form>
 </section>
 <main id="app" class="nascosto">
-<div class="top noprint"><a href="../">← Tutti i materiali</a><a href="../manuali.html">📚 Dal manuale al sito</a><a href="../elenco.html">📂 Elenco completo</a><a href="#" id="esci">🔒 Esci</a></div>
+<div class="top noprint"><a href="../">← Tutti i materiali</a><a href="../manuali.html">📚 Dal manuale al sito</a><a href="../elenco.html">📂 Elenco completo</a><a href="#" id="esci">🔒 Esci</a><span id="statoOnline" class="piccolo" style="margin-left:auto"></span></div>
 <h1>👩‍🏫 Area docenti</h1>
 <p class="sub">Le classi, il sillabo e il programma: cosa abbiamo fatto e cosa resta da fare.</p>
 <div class="avviso noprint" id="avvisoPrivacy">🔒 Pagina con password, solo per i docenti. Per prudenza <b>non scrivere nomi, cognomi o dati degli studenti</b>.
@@ -110,6 +111,7 @@ h3.gruppo{color:var(--accent);font-size:17px;text-transform:none;letter-spacing:
 <script src="sillabo.js"></script>
 <script src="classi.enc.js"></script>
 <script src="fonti.js"></script>
+<script src="online.js"></script>
 <script src="xlsx.mini.min.js" defer></script><!-- SheetJS 0.18.5 (Apache 2.0), per creare i file Excel -->
 <script>
 "use strict";
@@ -139,6 +141,7 @@ async function decifra(pw) {
 }
 async function entra(pw, ricorda) {
   try { SITO = await decifra(pw); } catch (e) { return false; }
+  try { await prepOnline(pw); } catch (e) { console.log("online", e); }
   try { if (ricorda) localStorage.setItem("docenti-pw", pw); } catch (e) {}
   $("#vChiave").classList.add("nascosto"); $("#app").classList.remove("nascosto");
   avvia(); return true;
@@ -172,7 +175,90 @@ function sistema(c) {
   c.obiettivi.forEach(o => { o.id = o.id || nuovoId(); o.stato = o.stato || "da fare"; o.attivita = o.attivita || []; });
   c.programma.forEach(p => { p.id = p.id || nuovoId(); p.stato = p.stato || "da fare"; });
 }
-function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(D)); } catch (e) { avviso("⚠️ Non riesco a salvare in questo browser: usa 💾 Salva file"); } }
+function salvaLocale() { try { localStorage.setItem(CHIAVE, JSON.stringify(D)); } catch (e) { avviso("⚠️ Non riesco a salvare in questo browser: usa 💾 Salva file"); } }
+function salva() {
+  const ora = new Date().toISOString();
+  if (corrente) { corrente._agg = ora; segnaSporca(corrente.id); }
+  else if (!$("#vSillabi").classList.contains("nascosto")) { D._sillabiAgg = ora; segnaSporca("_sillabi"); }
+  salvaLocale();
+}
+
+/* ---------- salvataggio online: Foglio Google + Apps Script (gratis), dati cifrati con la password ---------- */
+const ONLINE = window.DOCENTI_ONLINE || "";
+let KON = null, CHON = "", timerOn = null;
+const sporche = new Set();
+const enc = t => new TextEncoder().encode(t);
+const tob64 = u => { u = new Uint8Array(u); let t = ""; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t); };
+async function prepOnline(pw) {
+  if (!ONLINE) return;
+  const base = await crypto.subtle.importKey("raw", enc(pw), "PBKDF2", false, ["deriveKey"]);
+  KON = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: enc("italianol2sai-docenti-online"), iterations: 200000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  const hb = await crypto.subtle.digest("SHA-256", enc("italianol2sai-docenti-chiave:" + pw));
+  CHON = [...new Uint8Array(hb)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function cifraOn(o) { const iv = crypto.getRandomValues(new Uint8Array(12)); return tob64(iv) + "." + tob64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, KON, enc(JSON.stringify(o)))); }
+async function decifraOn(t) { const [iv, c] = t.split("."); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(iv) }, KON, b64(c)))); }
+function statoOnline(t, s) { const el = $("#statoOnline"); if (el) { el.textContent = t; el.dataset.s = s || ""; } }
+function segnaSporca(id) {
+  if (!ONLINE || !KON) { statoOnline("💾 Salvato su questo dispositivo"); return; }
+  sporche.add(id); statoOnline("✏️ Modifiche da salvare…"); clearTimeout(timerOn); timerOn = setTimeout(inviaOnline, 1500);
+}
+async function inviaOnline() {
+  clearTimeout(timerOn);
+  if (!ONLINE || !KON || !sporche.size) return true;
+  const ids = [...sporche]; sporche.clear(); statoOnline("⏳ Salvo online…");
+  try {
+    for (const id of ids) {
+      let corpo;
+      if (id === "_sillabi") corpo = { id, nome: "Sillabi integrati", dati: await cifraOn({ sillabi: D.sillabi, _agg: D._sillabiAgg || "" }) };
+      else if (id.startsWith("_x_")) corpo = { id, nome: "classe eliminata", dati: await cifraOn({ _agg: new Date().toISOString() }) };
+      else { const c = D.classi.find(x => x.id === id); if (!c) continue; corpo = { id, nome: (c.nome || "") + (c.docenti ? " · " + c.docenti : ""), dati: await cifraOn(c) }; }
+      corpo.chiave = CHON;
+      const r = await fetch(ONLINE, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(corpo) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.errore || "errore");
+    }
+    statoOnline("☁️ Salvato online alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }), "ok");
+    return true;
+  } catch (e) {
+    console.log("salvataggio online", e); ids.forEach(i => sporche.add(i));
+    statoOnline("⚠️ Non salvato online: riprovo tra poco (i dati sono comunque su questo dispositivo)", "err");
+    timerOn = setTimeout(inviaOnline, 15000); return false;
+  }
+}
+async function scaricaOnline() {
+  if (!ONLINE || !KON || sporche.size) return 0;
+  try {
+    const r = await fetch(ONLINE + "?chiave=" + CHON, { cache: "no-store" }); const j = await r.json();
+    if (j.errore) throw new Error(j.errore);
+    let n = 0; const online = new Set();
+    for (const x of j.classi || []) {
+      online.add(x.id);
+      let v; try { v = await decifraOn(x.dati); } catch (e) { continue; }
+      if (x.id === "_sillabi") { if ((v._agg || "") > (D._sillabiAgg || "")) { D.sillabi = v.sillabi || {}; D._sillabiAgg = v._agg; n++; } continue; }
+      if (x.id.startsWith("_x_")) { const k = D.classi.length; D.classi = D.classi.filter(c => c.id !== x.id.slice(3)); n += k - D.classi.length; continue; }
+      const i = D.classi.findIndex(c => c.id === x.id);
+      if (i < 0) { sistema(v); D.classi.push(v); n++; }
+      else if ((v._agg || "") > (D.classi[i]._agg || "")) { sistema(v); D.classi[i] = v; n++; }
+    }
+    // classi di questo dispositivo che non sono ancora online: le salvo
+    D.classi.forEach(c => { if (!online.has(c.id)) sporche.add(c.id); });
+    if (Object.keys(D.sillabi || {}).length && !online.has("_sillabi")) sporche.add("_sillabi");
+    salvaLocale();
+    if (sporche.size) await inviaOnline(); else statoOnline("☁️ Dati online aggiornati", "ok");
+    return n;
+  } catch (e) { console.log("online", e); statoOnline("⚠️ Salvataggio online non raggiungibile: i dati restano su questo dispositivo", "err"); return 0; }
+}
+function ridisegna() {
+  if (corrente) corrente = D.classi.find(c => c.id === corrente.id) || null;
+  if (!$("#vClasse").classList.contains("nascosto")) { if (corrente) mostraClasse(); else vista("classi"); }
+  else if (!$("#vClassi").classList.contains("nascosto")) mostraClassi();
+  else if (!$("#vSillabi").classList.contains("nascosto")) mostraSillabi();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") inviaOnline();
+  else if (D && ONLINE) scaricaOnline().then(n => { if (n) ridisegna(); });
+});
+window.addEventListener("beforeunload", e => { if (sporche.size) { inviaOnline(); e.preventDefault(); e.returnValue = ""; } });
 function avviso(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(avviso.t); avviso.t = setTimeout(() => el.classList.remove("on"), 2800); }
 
 /* ---------- catalogo delle attività (letto da elenco.html) ---------- */
@@ -230,7 +316,7 @@ function mostraClassi() {
   el.querySelectorAll(".classe").forEach(c => { c.onclick = () => apri(c.dataset.id); c.onkeydown = e => { if (e.key === "Enter") apri(c.dataset.id); }; });
   $("#nuovaClasse").onclick = () => {
     const c = { id: nuovoId(), nome: "Nuova classe", sede: "", livelli: [], turno: "", anno: "", docenti: "", orario: "", note: "", obiettivi: [], programma: [] };
-    D.classi.push(c); salva(); apri(c.id);
+    D.classi.push(c); apri(c.id); salva();
   };
   $("#xlsTutte").onclick = () => esportaExcel(D.classi, "Classi e programma");
   $("#docTutte").onclick = () => esportaWord(D.classi, "Classi e programma");
@@ -249,7 +335,7 @@ function mostraClasse() {
   el.innerHTML = `
   <div class="barra noprint"><button id="indietro">← Tutte le classi</button>
     <button id="xls">⬇️ Excel</button><button id="doc">⬇️ Word</button><button id="stampa">🖨️ Stampa</button>
-    <button id="claude">🤖 Chiedi aiuto a Claude</button><button id="elimina" style="margin-left:auto">🗑️ Elimina classe</button></div>
+    <button id="salvaOra" class="primo">💾 Salva</button><button id="claude">🤖 Chiedi aiuto a Claude</button><button id="elimina" style="margin-left:auto">🗑️ Elimina classe</button></div>
   <h2 style="margin-top:6px">${h(c.nome)} <span class="liv ${c.livelli.length ? "" : "vuoto"}">${h(livTesto(c))}</span></h2>
   <p class="piccolo">Sillabo: ${s.f}/${s.n} fatti (${s.p}%) · Programma: ${p.f}/${p.n} fatte (${p.p}%)${h(perLiv)}</p>
 
@@ -296,7 +382,8 @@ function mostraClasse() {
   $("#doc").onclick = () => esportaWord([c], c.nome);
   $("#stampa").onclick = () => window.print();
   $("#claude").onclick = () => chiediClaude(c);
-  $("#elimina").onclick = () => { if (confirm("Eliminare la classe «" + c.nome + "»?")) { D.classi = D.classi.filter(x => x !== c); salva(); vista("classi"); } };
+  $("#salvaOra").onclick = async () => { salva(); if (!ONLINE) { avviso("💾 Salvato su questo dispositivo"); return; } avviso((await inviaOnline()) ? "☁️ Classe salvata online: la trovi da ogni dispositivo" : "⚠️ Non salvata online: riprovo tra poco"); };
+  $("#elimina").onclick = () => { if (confirm("Eliminare la classe «" + c.nome + "»?")) { D.classi = D.classi.filter(x => x !== c); corrente = null; salvaLocale(); segnaSporca("_x_" + c.id); vista("classi"); } };
   el.querySelectorAll("[data-liv]").forEach(cb => cb.onchange = () => {
     const l = cb.dataset.liv;
     c.livelli = Object.keys(LIVELLI).filter(k => k === l ? cb.checked : c.livelli.includes(k));
@@ -567,7 +654,7 @@ $("#fileApri").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const j = JSON.parse(await f.text()); if (!Array.isArray(j.classi)) throw 0;
     if (!confirm("Sostituire le classi di questo browser con quelle del file (" + j.classi.length + " classi)?")) return;
-    D.classi = j.classi; if (j.sillabi) D.sillabi = j.sillabi; D.classi.forEach(sistema); salva(); vista("classi"); avviso("📂 Classi caricate dal file");
+    D.classi = j.classi; if (j.sillabi) D.sillabi = j.sillabi; D.classi.forEach(sistema); salvaLocale(); D.classi.forEach(c => segnaSporca(c.id)); if (j.sillabi) segnaSporca("_sillabi"); vista("classi"); avviso("📂 Classi caricate dal file");
   } catch (err) { avviso("⚠️ Questo file non è un file delle classi"); }
   e.target.value = "";
 };
@@ -591,7 +678,8 @@ function vista(v) {
   $("#vFonti").classList.toggle("nascosto", v !== "fonti");
   $("#vSillabi").classList.toggle("nascosto", v !== "sillabi");
   document.querySelectorAll(".tabs .tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.v === v || (v === "classe" && t.dataset.v === "classi"))));
-  if (v === "classi") { corrente = null; try { history.replaceState(null, "", location.pathname); } catch (e) {} mostraClassi(); }
+  if (v !== "classe") corrente = null;
+  if (v === "classi") { try { history.replaceState(null, "", location.pathname); } catch (e) {} mostraClassi(); }
   if (v === "classe") mostraClasse();
   if (v === "sillabi") { try { history.replaceState(null, "", "#sillabi"); } catch (e) {} mostraSillabi(); }
   if (v === "fonti") { try { history.replaceState(null, "", "#fonti"); } catch (e) {} mostraFonti(); }
@@ -601,6 +689,9 @@ function mostra() { const id = location.hash.slice(1); if (id === "fonti" || id 
 document.querySelectorAll(".tabs .tab").forEach(t => t.onclick = () => vista(t.dataset.v));
 function avvia() {
 carica(); mostra();
+if (ONLINE && KON) { $("#avvisoPrivacy").innerHTML = "🔒 Pagina con password, solo per i docenti. Le modifiche <b>si salvano online da sole</b> (cifrate): ogni docente ritrova le classi da qualsiasi telefono o computer. Per prudenza <b>non scrivere nomi, cognomi o dati degli studenti</b>.";
+  statoOnline("⏳ Carico le classi salvate online…"); scaricaOnline().then(n => { if (n) ridisegna(); }); }
+else statoOnline("💾 Salvataggio solo su questo dispositivo");
 caricaCatalogo().then(() => { if (!$("#vClasse").classList.contains("nascosto")) mostraClasse(); if (!$("#vFonti").classList.contains("nascosto")) mostraFonti(); if (!$("#vSillabi").classList.contains("nascosto")) mostraSillabi(); });
 }
 $("#fChiave").onsubmit = async e => { e.preventDefault(); $("#errChiave").textContent = "Controllo…";
