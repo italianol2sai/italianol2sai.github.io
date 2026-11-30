@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La ruota delle lettere</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf7f0; --card: #ffffff; --ink: #1f2933; --muted: #6b7280; --line: #e5ddd0;
+    --ok: #1f8a4c; --ko: #c8323b; --soft: #f3ece0; --c: #2c6fb3; --gold: #f2b705;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15181c; --card: #1f242a; --ink: #f1f3f5; --muted: #9aa3ad; --line: #333a43; --soft: #2a3038; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); text-transform: uppercase;
+         font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 16px 16px 4px; text-align: center; }
+  header a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 800; }
+  h1 { margin: 6px 0 2px; font-size: 28px; font-weight: 900; }
+  .lead { margin: 0; color: var(--muted); font-weight: 800; font-size: 14px; }
+  main { max-width: 640px; margin: 0 auto; padding: 0 16px 48px; }
+  button { font-family: inherit; color: inherit; text-transform: uppercase; }
+  .btn { border: none; background: var(--c); color: #fff; border-radius: 999px; padding: 12px 22px;
+         font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.alt { background: var(--card); color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0 6px;
+         font-weight: 900; font-size: 15px; color: var(--muted); }
+  .dots { display: flex; gap: 5px; flex-wrap: wrap; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); display: block; }
+  .dots i.ok { background: var(--ok); } .dots i.mid { background: var(--gold); } .dots i.ko { background: var(--ko); }
+  .dots i.now { outline: 3px solid var(--c); outline-offset: 1px; }
+
+  .howto { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px;
+           font-weight: 800; font-size: 15px; line-height: 1.5; margin: 8px 0 4px; }
+  .howto b { color: var(--c); }
+
+  /* ruota */
+  .wheelbox { position: relative; width: min(320px, 86vw); margin: 18px auto 10px; }
+  .wheelbox svg { width: 100%; height: auto; display: block; pointer-events: none; transition: transform 3.2s cubic-bezier(.17,.67,.12,1); }
+  .pointer { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); width: 0; height: 0;
+             border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 30px solid var(--ink);
+             filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); z-index: 2; }
+  .hub { position: absolute; inset: 0; margin: auto; width: 26%; height: 26%; border-radius: 50%; background: var(--card);
+         border: 4px solid var(--ink); display: flex; align-items: center; justify-content: center;
+         font-size: 34px; font-weight: 900; color: var(--c); }
+  .wheelbox { cursor: pointer; }
+  .center { text-align: center; position: relative; z-index: 3; }
+
+  .letter-big { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px;
+                border-radius: 22px; background: var(--c); color: #fff; font-size: 50px; font-weight: 900; }
+  .ask { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0 8px; flex-wrap: wrap; }
+  .ask p { margin: 0; font-size: 20px; font-weight: 900; max-width: 330px; text-align: left; line-height: 1.25; }
+  .snd { border: 2px solid var(--line); background: var(--card); border-radius: 999px; width: 46px; height: 46px;
+         font-size: 22px; cursor: pointer; flex: 0 0 auto; }
+
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .pic { background: #fff; border: 4px solid var(--line); border-radius: 22px; padding: 8px; cursor: pointer; aspect-ratio: 1; }
+  .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .pic.ok { border-color: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 30%, transparent); }
+  .pic.ko { border-color: var(--ko); opacity: .45; animation: shake .35s; }
+  .pic.off { pointer-events: none; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  .build { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 8px; }
+  .build .thumb { width: 150px; height: 150px; background: #fff; border-radius: 22px; padding: 8px; border: 4px solid var(--ok); }
+  .build .thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .slots { display: flex; gap: 10px; }
+  .slot { min-width: 104px; height: 70px; border-radius: 18px; border: 3px dashed var(--c); background: var(--card);
+          display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; cursor: pointer; padding: 0 10px; }
+  .slot.full { border-style: solid; background: color-mix(in srgb, var(--c) 12%, var(--card)); color: var(--c); }
+  .slots.ok .slot { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--card)); }
+  .slots.ko .slot { border-color: var(--ko); color: var(--ko); animation: shake .35s; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .tile { min-width: 84px; height: 62px; border-radius: 16px; border: none; background: var(--gold); color: #3b2c00;
+          font-size: 30px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.2); padding: 0 12px; }
+  .tile.used { visibility: hidden; }
+
+  .fb { min-height: 28px; text-align: center; font-weight: 900; font-size: 20px; margin: 12px 0 0; }
+  .fb.ok { color: var(--ok); } .fb.ko { color: var(--ko); } .fb.err { color: var(--ko); font-size: 15px; }
+  .word-done { font-size: 34px; font-weight: 900; letter-spacing: 1px; color: var(--ok); }
+  .word-done span { color: var(--muted); margin: 0 4px; }
+
+  .end { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; text-align: center; margin-top: 16px; }
+  .stars { font-size: 40px; color: var(--gold); letter-spacing: 4px; }
+  .score { font-size: 30px; font-weight: 900; margin: 6px 0; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 14px 0; text-align: left; }
+  .list div { background: var(--soft); border-radius: 12px; padding: 6px 10px; font-weight: 800; font-size: 15px; }
+  .end input { font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line);
+               background: var(--bg); color: var(--ink); width: 100%; max-width: 320px; text-transform: uppercase; }
+  .invio-box { justify-content: center; }
+  .hidden { display: none !important; }
+</style>
+<!-- icone -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icone/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
+<link rel="manifest" href="/icone/manifest.webmanifest">
+<meta name="theme-color" content="#1f8a4c">
+<meta name="apple-mobile-web-app-title" content="Autoapprendimento">
+<meta property="og:site_name" content="Autoapprendimento · Italiano L2 ETNIE">
+<meta property="og:image" content="https://italianol2sai.github.io/icone/condividi.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /icone -->
+</head>
+<body>
+<header>
+  <a href="../#primi-passi">← TUTTE LE ATTIVITÀ</a>
+  <h1>🎡 LA RUOTA DELLE LETTERE</h1>
+  <p class="lead">PAROLE CON 2 SILLABE · PRE-ALFA · A0</p>
+</header>
+<main>
+  <div class="bar"><span id="giro">GIRO 1 / 8</span><div class="dots" id="dots"></div><span id="pt">PUNTI 0</span></div>
+
+  <section id="fase-ruota">
+    <div class="howto">1. <b>GIRA LA RUOTA</b>.<br>2. GUARDA LA LETTERA. <b>TROVA LA FIGURA</b> CHE COMINCIA CON LA LETTERA.<br>3. <b>COMPONI LA PAROLA</b> CON 2 SILLABE: MA + NO = MANO.</div>
+    <div class="wheelbox">
+      <div class="pointer"></div>
+      <svg id="ruota" viewBox="0 0 300 300" aria-label="RUOTA DELLE LETTERE"></svg>
+      <div class="hub" id="hub">?</div>
+    </div>
+    <div class="center"><button class="btn" id="gira">🎡 GIRA LA RUOTA</button></div>
+  </section>
+
+  <section id="fase-figure" class="hidden">
+    <div class="ask"><span class="letter-big" id="L1">M</span><p>QUALE PAROLA COMINCIA CON <span id="L1b">M</span>?<br><small style="color:var(--muted)">TOCCA LA FIGURA</small></p></div>
+    <div class="pics" id="pics"></div>
+  </section>
+
+  <section id="fase-sillabe" class="hidden">
+    <div class="ask"><span class="letter-big" id="L2">M</span><p>COMPONI LA PAROLA.<br><small style="color:var(--muted)">TOCCA LE 2 SILLABE GIUSTE</small></p></div>
+    <div class="build">
+      <div class="thumb"><img id="thumb" alt=""></div>
+      <button class="snd" id="ascolta" title="ASCOLTA">🔊</button>
+      <div class="slots" id="slots"><div class="slot" data-i="0"></div><div class="slot" data-i="1"></div></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </section>
+
+  <p class="fb" id="fb"></p>
+  <div class="center"><button class="btn hidden" id="avanti">AVANTI ➜</button></div>
+
+  <section id="fine" class="end hidden">
+    <div class="stars" id="stelle"></div>
+    <div class="score" id="totale"></div>
+    <div class="list" id="lista"></div>
+    <p style="font-weight:800;margin:6px 0">IL MIO NOME</p>
+    <input id="nome" autocomplete="name" placeholder="NOME">
+    <div id="invio"></div>
+    <p style="margin-top:16px"><button class="btn alt" id="ancora">🔁 GIOCA ANCORA</button></p>
+  </section>
+</main>
+
+<script src="dati.js"></script>
+<script src="../comune/condividi.js"></script>
+<script>
+(function(){
+const D = window.RUOTA;
+const PAROLE = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(D.p), c => c.charCodeAt(0))));
+const LET = D.lettere, N = LET.length, GIRI = 8;
+const COLORI = ["#e4572e", "#2c6fb3", "#f2b705", "#1f8a4c", "#8e44ad", "#e67e22", "#16a3b8", "#d6336c", "#5c7cfa", "#2f9e44"];
+const $ = id => document.getElementById(id);
+
+/* ---------- audio: file registrati, altrimenti la voce del computer ---------- */
+let cur = null;
+function suona(url, testo){
+  try { if (cur) { cur.pause(); } } catch(e) {}
+  try { speechSynthesis.cancel(); } catch(e) {}
+  if (url) { cur = new Audio(url); cur.play().catch(() => testo && tts(testo)); }
+  else if (testo) tts(testo);
+}
+function tts(t){
+  try { const u = new SpeechSynthesisUtterance(t.toLowerCase()); u.lang = "it-IT"; u.rate = .85; speechSynthesis.speak(u); } catch(e) {}
+}
+const diParola = p => suona(p.a, p.w);
+const diSillaba = s => { if (D.sillabe[s]) suona(D.sillabe[s]); };
+
+/* ---------- disegno la ruota ---------- */
+(function disegna(){
+  const svg = $("ruota"), cx = 150, cy = 150, r = 146, step = 360 / N;
+  const pt = (a, rr) => [cx + rr * Math.sin(a * Math.PI / 180), cy - rr * Math.cos(a * Math.PI / 180)];
+  let h = `<circle cx="150" cy="150" r="149" fill="#1f2933"/>`;
+  LET.forEach((l, i) => {
+    const a0 = i * step, a1 = a0 + step, [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r), [tx, ty] = pt(a0 + step / 2, r * .72);
+    h += `<path d="M150 150 L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${COLORI[i % COLORI.length]}" stroke="#fff" stroke-width="2"/>`;
+    h += `<text x="${tx}" y="${ty}" fill="#fff" font-size="34" font-weight="900" font-family="Nunito, sans-serif" text-anchor="middle" dominant-baseline="central" transform="rotate(${a0 + step / 2} ${tx} ${ty})" style="paint-order:stroke" stroke="rgba(0,0,0,.25)" stroke-width="3">${l}</text>`;
+  });
+  svg.innerHTML = h;
+})();
+
+/* ---------- stato ---------- */
+let giro, punti, usate, storia, parola, lettera, tentFig, tentSil, rot = 0, scelte;
+const mescola = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fb = (t, c) => { $("fb").textContent = t; $("fb").className = "fb " + (c || ""); };
+
+function nuovaPartita(){
+  giro = 0; punti = 0; usate = new Set(); storia = [];
+  $("fine").classList.add("hidden");
+  prossimoGiro();
+}
+function aggiornaBarra(){
+  $("giro").textContent = "GIRO " + Math.min(giro + 1, GIRI) + " / " + GIRI;
+  $("pt").textContent = "PUNTI " + punti;
+  $("dots").innerHTML = Array.from({ length: GIRI }, (_, i) => {
+    const s = storia[i]; const c = s ? (s.p === 2 ? "ok" : s.p === 1 ? "mid" : "ko") : (i === giro ? "now" : "");
+    return `<i class="${c}"></i>`;
+  }).join("");
+}
+function prossimoGiro(){
+  if (giro >= GIRI) return fine();
+  ["fase-figure", "fase-sillabe"].forEach(id => $(id).classList.add("hidden"));
+  $("fase-ruota").classList.remove("hidden"); $("avanti").classList.add("hidden");
+  $("hub").textContent = "?"; $("gira").disabled = false; fb("");
+  aggiornaBarra();
+}
+
+/* ---------- 1. giro la ruota ---------- */
+$("gira").onclick = () => {
+  $("gira").disabled = true; fb("");
+  // scelgo una lettera che ha ancora parole nuove
+  const libere = LET.filter(l => PAROLE.some(p => p.w[0] === l && !usate.has(p.w)));
+  lettera = libere[Math.floor(Math.random() * libere.length)];
+  const cand = PAROLE.filter(p => p.w[0] === lettera && !usate.has(p.w));
+  parola = cand[Math.floor(Math.random() * cand.length)]; usate.add(parola.w);
+  const i = LET.indexOf(lettera), step = 360 / N, centro = i * step + step / 2;
+  const giri = 360 * (4 + Math.floor(Math.random() * 2));
+  const fineAng = (360 - centro + (Math.random() - .5) * step * .6 + 360) % 360;
+  rot = rot + giri + ((fineAng - (rot % 360)) + 360) % 360;
+  $("ruota").style.transform = `rotate(${rot}deg)`;
+  setTimeout(() => {
+    $("hub").textContent = lettera;
+    if (D.suonoLettera[lettera]) suona(D.suonoLettera[lettera]);
+    setTimeout(mostraFigure, 900);
+  }, 3300);
+};
+
+document.querySelector(".wheelbox").onclick = () => { if (!$("gira").disabled) $("gira").click(); };
+
+/* ---------- 2. trovo la figura ---------- */
+function mostraFigure(){
+  $("fase-ruota").classList.add("hidden"); $("fase-figure").classList.remove("hidden");
+  $("L1").textContent = $("L1b").textContent = lettera; tentFig = 0;
+  // 3 figure di altre lettere, tutte diverse tra loro
+  const altre = [], visti = new Set([lettera]);
+  for (const p of mescola(PAROLE)) { if (!visti.has(p.w[0])) { visti.add(p.w[0]); altre.push(p); } if (altre.length === 3) break; }
+  scelte = mescola([parola].concat(altre));
+  $("pics").innerHTML = "";
+  scelte.forEach(p => {
+    const b = document.createElement("button"); b.className = "pic"; b.type = "button";
+    b.innerHTML = `<img src="${p.im}" alt="">`;
+    b.onclick = () => sceltaFigura(b, p);
+    $("pics").append(b);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function sceltaFigura(b, p){
+  if (p === parola) {
+    b.classList.add("ok"); document.querySelectorAll(".pic").forEach(x => x.classList.add("off"));
+    fb(tentFig === 0 ? "BRAVO! ✓" : "SÌ, GIUSTO! ✓", "ok"); diParola(parola);
+    setTimeout(mostraSillabe, 1400);
+  } else {
+    tentFig++; b.classList.add("ko", "off"); fb("NO. RIPROVA!", "ko");
+  }
+}
+
+/* ---------- 3. compongo la parola con le sillabe ---------- */
+let messe = [];
+function mostraSillabe(){
+  $("fase-figure").classList.add("hidden"); $("fase-sillabe").classList.remove("hidden");
+  $("L2").textContent = lettera; $("thumb").src = parola.im; tentSil = 0; messe = []; fb("");
+  // 2 sillabe giuste + 2 sillabe di altre parole
+  const extra = mescola([...new Set(PAROLE.flatMap(p => p.s))].filter(s => !parola.s.includes(s))).slice(0, 2);
+  const tessere = mescola(parola.s.concat(extra));
+  $("tiles").innerHTML = "";
+  tessere.forEach((s, k) => {
+    const t = document.createElement("button"); t.className = "tile"; t.type = "button"; t.textContent = s; t.dataset.k = k;
+    t.onclick = () => metti(t);
+    $("tiles").append(t);
+  });
+  disegnaSlot();
+}
+function disegnaSlot(){
+  document.querySelectorAll(".slot").forEach((sl, i) => {
+    const t = messe[i]; sl.textContent = t ? t.textContent : ""; sl.classList.toggle("full", !!t);
+  });
+}
+function metti(t){
+  if (messe.length >= 2 || $("slots").classList.contains("ok")) return;
+  diSillaba(t.textContent); messe.push(t); t.classList.add("used"); disegnaSlot();
+  if (messe.length === 2) setTimeout(controlla, 350);
+}
+document.querySelectorAll(".slot").forEach(sl => sl.onclick = () => {
+  if ($("slots").classList.contains("ok")) return;
+  const i = +sl.dataset.i; const t = messe[i]; if (!t) return;
+  t.classList.remove("used"); messe.splice(i, 1); disegnaSlot();
+});
+$("ascolta").onclick = () => diParola(parola);
+function controlla(){
+  const giusta = messe.map(t => t.textContent).join("") === parola.w && messe[0].textContent === parola.s[0];
+  const s = $("slots");
+  if (giusta) {
+    s.className = "slots ok"; diParola(parola);
+    const p = (tentFig === 0 ? 1 : 0) + (tentSil === 0 ? 1 : 0);
+    punti += p; storia.push({ w: parola.w, p });
+    fb("", "ok");
+    $("fb").innerHTML = `<span class="word-done">${parola.s[0]}<span>·</span>${parola.s[1]}</span><br>${parola.w} ✓`;
+    giro++; aggiornaBarra();
+    $("avanti").textContent = giro >= GIRI ? "VEDI IL RISULTATO ➜" : "AVANTI ➜";
+    $("avanti").classList.remove("hidden");
+  } else {
+    tentSil++; s.className = "slots ko"; fb("NO. RIPROVA!", "ko");
+    setTimeout(() => { s.className = "slots"; messe.forEach(t => t.classList.remove("used")); messe = []; disegnaSlot(); }, 900);
+  }
+}
+$("avanti").onclick = () => { $("slots").className = "slots"; prossimoGiro(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+
+/* ---------- fine ---------- */
+function fine(){
+  ["fase-ruota", "fase-figure", "fase-sillabe"].forEach(id => $(id).classList.add("hidden"));
+  $("avanti").classList.add("hidden"); fb("");
+  const max = GIRI * 2, st = punti >= max * .85 ? 3 : punti >= max * .55 ? 2 : 1;
+  $("stelle").textContent = "★".repeat(st) + "☆".repeat(3 - st);
+  $("totale").textContent = "PUNTI: " + punti + " / " + max;
+  $("lista").innerHTML = storia.map(s => `<div>${s.p === 2 ? "✓✓" : s.p === 1 ? "✓" : "✗"} ${s.w}</div>`).join("");
+  $("fine").classList.remove("hidden");
+  compilaNome($("nome"));
+  $("invio").innerHTML = "";
+  $("invio").append(bottoniInvio("La ruota delle lettere", () =>
+    ["PUNTI: " + punti + " / " + max].concat(storia.map(s => (s.p === 2 ? "✓✓ " : s.p === 1 ? "✓ " : "✗ ") + s.w)),
+    { classe: "btn", maiuscolo: true }));
+  aggiornaBarra(); $("giro").textContent = "FINE";
+}
+$("nome").addEventListener("input", e => { try { localStorage.setItem("studente-nome", e.target.value.trim()); } catch(x) {} });
+$("ancora").onclick = nuovaPartita;
+
+nuovaPartita();
+})();
+</script>
+</body>
+</html>
