@@ -155,6 +155,7 @@ window.FONTI = {
  "raccolta-differenziata/": ["libro", "Università per Stranieri di Siena (differenziata.pdf) e scheda Adgblog", "Solo gli argomenti del libro: testi ed esercizi scritti nuovi per il sito"],
  "ristorante/": ["libro", "Nuovo Espresso 1 e Dieci A1/A2", "Solo gli argomenti del libro: testi ed esercizi scritti nuovi per il sito"],
  "stato-italiano/": ["libro", "Italiano anch'io (Ornimi) · pagine «In Italia» ed Educazione civica", "Solo gli argomenti del libro: testi ed esercizi scritti nuovi per il sito"],
+ "taboo/": ["libro", "Italiano anch'io (Ornimi) · eserciziario A1", "Solo gli argomenti del libro: testi ed esercizi scritti nuovi per il sito"],
  "tasse/": ["libro", "Italiano anch'io (Ornimi) · pagine «In Italia» ed Educazione civica", "Solo gli argomenti del libro: testi ed esercizi scritti nuovi per il sito"],
  "tempo-libero/": ["libro", "Nuovo Espresso 1 e Dieci A1/A2", "Solo gli argomenti del libro: testi ed esercizi scritti nuovi per il sito"],
  "tipi-di-carne/": ["corso", "Unità «Dal macellaio» mandata da Erila", "Testi e disegni nuovi"],
