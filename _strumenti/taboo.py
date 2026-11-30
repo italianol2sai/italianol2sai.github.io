@@ -156,6 +156,25 @@ ES_A1 = [
  ("eserciziario-a1/scheda-19.html", "Le feste popolari", [("LA FESTA DEL PAESE", "alfa-cosa-fai-domani/img/alfa14-tempo-libero.jpg", "PROCESSIONE, SANTO|SANTO PATRONO, BANDA|MUSICA, FUOCHI D'ARTIFICIO|FUOCHI, LUMINARIE|LUCI, BANCARELLE, PIAZZA, BALLARE|BALLO")]),
 ]
 
+# carte di soli verbi (Erila, 2026-11-30): unità «*I verbi» in fondo a ogni manuale; il gioco accetta anche la forma con «io»
+VERBI = {
+ "alfa": ("alfa-la-mia-casa", "*I verbi", [
+   ("COSA FAI A CASA?", "alfa-la-mia-casa/img/alfa7-casa.jpg", "CUCINARE, MANGIARE, BERE|BEVO, DORMIRE, LAVARE, PULIRE, GUARDARE LA TV|GUARDARE, ASCOLTARE|ASCOLTARE LA MUSICA"),
+   ("COSA FAI A SCUOLA?", "alfa-vado-al-corso/img/alfa2-scuola.jpg", "LEGGERE, SCRIVERE, PARLARE, STUDIARE, CAPIRE, RIPETERE, DOMANDARE|CHIEDERE, RISPONDERE"),
+   ("COSA FAI IN CITTÀ?", "alfa-in-giro-per-la-citta/img/alfa10-autobus.jpg", "CAMMINARE, ANDARE|VADO, PRENDERE|PRENDERE L'AUTOBUS, SALIRE|SALGO, SCENDERE, COMPRARE, PAGARE, ASPETTARE")]),
+ "a2": ("a2-il-lavoro", "*I verbi", [
+   ("In cucina", "a2-come-eravamo/img/a2-album.jpg", "tagliare, cuocere, friggere, mescolare|girare, lavare, assaggiare, bollire, servire"),
+   ("Al lavoro", "a2-il-lavoro/img/a2-lavoro-colloquio.jpg", "lavorare, firmare, guadagnare, timbrare|timbrare il cartellino, pulire, riparare|aggiustare, costruire, guidare"),
+   ("Cose di ogni giorno", "a2-la-convivenza/img/a2-convivenza-vicine.jpg", "svegliarsi, alzarsi, lavarsi, vestirsi, uscire|esco, tornare, riposarsi, addormentarsi")]),
+ "b1": ("b1-mondo-digitale", "*I verbi", [
+   ("Al computer", "b1-mondo-digitale/img/b1-digitale-videochiamata.jpg", "accendere, spegnere|spengo, scaricare, salvare, stampare, inviare|mandare, cancellare, aggiornare"),
+   ("In ufficio: le pratiche", "b1-cittadinanza/img/b1-cittadinanza-patronato.jpg", "compilare, firmare, allegare, presentare|consegnare, rinnovare, richiedere|chiedere, pagare, prenotare"),
+   ("A scuola e nello studio", "b1-studiando/img/b1-classe-serale.jpg", "studiare, imparare, ripassare, spiegare, iscriversi, superare|superare l'esame, bocciare|bocciato, promuovere|promosso")]),
+ "eserciziario-a1": ("eserciziario-a1", "*I verbi", [
+   ("LE AZIONI DI OGNI GIORNO", "alfa-la-mia-giornata/img/alfa3-giornata.jpg", "ALZARSI, FARE COLAZIONE|COLAZIONE, USCIRE|ESCO, PRENDERE|PRENDERE L'AUTOBUS, LAVORARE, TORNARE, CUCINARE, DORMIRE"),
+   ("NEL TEMPO LIBERO", "alfa-cosa-fai-domani/img/alfa14-tempo-libero.jpg", "GIOCARE, CORRERE, NUOTARE, BALLARE, CANTARE, CAMMINARE|PASSEGGIARE, LEGGERE, VIAGGIARE")]),
+}
+
 LIVELLI = {
  "alfa": ("Senza frontiere · Alfabetizzazione", "ALFA", ALFA, "../#alfa-percorso", True),
  "a2": ("Nuovo Senza frontiere 2 · A2", "A2", A2, "../#a2-vivere-insieme", False),
@@ -192,6 +211,7 @@ PAGINA = """<!doctype html>
 
 os.makedirs("taboo", exist_ok=True)
 for liv, (libro, sigla, unita, indietro, maiusc) in LIVELLI.items():
+    unita = unita + ([VERBI[liv]] if liv in VERBI else [])
     carte = []
     for i, (cart, nome, cc) in enumerate(unita, 1):
         assert os.path.exists(cart), cart

@@ -53,6 +53,13 @@ a.t-back{color:var(--t-muted); text-decoration:none; font-size:.9rem;}
 .t-finale li::before{content:counter(n) "."; font-weight:700; font-size:1.3rem; grid-row:span 2;}
 .t-finale small{grid-column:2 / 4; color:var(--t-muted);}
 .invio-box{justify-content:center;}
+.t-nota{color:var(--t-muted); margin:8px 0 0; font-size:.95rem;}
+.t-numriga{display:flex; gap:8px; justify-content:center; align-items:center; margin:12px 0;}
+.t-num{font:inherit; font-size:2rem; font-weight:700; width:5em; text-align:center; padding:8px; border:3px solid var(--t-acc); border-radius:14px; background:var(--t-card); color:var(--t-ink);}
+.t-ins{background:var(--t-card); border:2px solid var(--t-line); border-radius:18px; padding:14px 16px;}
+.t-ins h2{margin:4px 0 8px; font-size:1.6rem;} .t-ins small{color:var(--t-muted);}
+.t-ins ol{margin:0; padding-left:28px; font-size:1.25rem;} .t-ins li{margin:6px 0;} .t-ins li small{font-size:.85rem;}
+.t-casella{cursor:pointer;}
 #t-stampa{display:none;}
 
 /* stampa: 8 carte per foglio A4 (2 x 4), con bordo da ritagliare */

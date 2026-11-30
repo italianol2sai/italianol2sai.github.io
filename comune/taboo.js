@@ -23,14 +23,29 @@ const forma = s => pulisci(s).map(radice).join(" ");
 function lev(a, b){ if (Math.abs(a.length - b.length) > 1) return 2;
   const m = []; for (let i = 0; i <= a.length; i++){ m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i-1][j] + 1, m[i][j-1] + 1, m[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)) : j; }
   return m[a.length][b.length]; }
+/* verbi: oltre all'infinito vale la forma con «io» (e quindi anche «lui/lei»): lavare → lavo, pulire → pulisco/pulo, svegliarsi → mi sveglio */
+function forme(v){
+  const out = [v], m = v.match(/^(.*?)(ar|er|ir)(e|si)(\s.*)?$/i);
+  if (m && m[1].length >= 2){
+    const resto = m[4] || "";
+    out.push(m[1] + "o" + resto);
+    if (m[2].toLowerCase() === "ir") out.push(m[1] + "isco" + resto);
+  }
+  return out;
+}
 function uguale(detta, parola){
   const g = forma(detta); if (!g) return false;
-  return parola.split("|").some(v => { const f = forma(v); return f === g || (f.length >= 5 && lev(f, g) <= 1); });
+  return parola.split("|").flatMap(forme).some(v => { const f = forma(v); return f === g || (f.length >= 5 && lev(f, g) <= 1); });
 }
+/* nomi delle unità: quelli che cominciano con «*» (es. «*I verbi») non hanno il numero */
+const speciale = i => D.unita[i - 1].charAt(0) === "*";
+const etichetta = i => speciale(i) ? D.unita[i - 1].slice(1) : (D.voce || "Unità") + " " + i + " · " + D.unita[i - 1];
+const corta = i => speciale(i) ? D.unita[i - 1].slice(1) : (D.voce || "Unità") + " " + i;
 const mostra = p => T(p.split("|")[0]);
 
 /* --- impostazioni (si ricordano sul dispositivo) --- */
-const KEY = "taboo-" + D.livello;
+const KEY = "taboo3-" + D.livello;
+D.carte.forEach((c, i) => { c.n = i + 1; });   // numero fisso della carta (uguale alla LIM, sul telefono e sulla carta stampata)
 let S = { modo: "squadre", n: 2, nomi: [], tempo: 90, giri: 2, da: 1, a: D.unita.length, vedo: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
 const salva = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
@@ -49,7 +64,7 @@ function inizio(){
       el("ol", {},
         el("li", {}, T("Ogni carta ha un argomento e 8 parole nascoste.")),
         el("li", {}, T("La squadra (o la coppia) dice tante parole sull'argomento, prima che finisca il tempo.")),
-        el("li", {}, T("Chi controlla scrive la parola detta (alla LIM) oppure la tocca sul telefono.")),
+        el("li", {}, T("L'insegnante vede le parole sul suo telefono e, quando indovinano, tocca la casella alla LIM: la parola compare.")),
         el("li", {}, T("1 punto per ogni parola che è sulla carta. Vince chi ha più punti.")))));
 
   const box = el("div", { class: "t-box" });
@@ -80,21 +95,25 @@ function inizio(){
   [1, 2, 3, 4, 5].forEach(k => gsel.append(el("button", { type: "button", class: "t-opz" + (S.giri === k ? " on" : ""), on: { click(){ S.giri = k; salva(); inizio(); } } }, String(k))));
   box.append(el("label", { class: "t-lab" }, T(S.modo === "coppie" ? "Quante carte per ogni coppia?" : "Quante carte per ogni squadra?")), gsel);
   // unità
-  const opzU = sel => D.unita.map((n, i) => el("option", Object.assign({ value: i + 1 }, sel === i + 1 ? { selected: "" } : {}), T((i + 1) + " · " + n)));
+  const opzU = sel => D.unita.map((n, i) => el("option", Object.assign({ value: i + 1 }, sel === i + 1 ? { selected: "" } : {}), T(n.charAt(0) === "*" ? n.slice(1) : (i + 1) + " · " + n)));
   const da = el("select", {}, opzU(S.da)), a = el("select", {}, opzU(S.a));
   const nCarte = el("span", { class: "t-ncarte" });
   const agg = () => { S.da = Math.min(+da.value, +a.value); S.a = Math.max(+da.value, +a.value); salva(); nCarte.textContent = T(carteScelte().length + " carte"); };
   da.onchange = a.onchange = agg;
   box.append(el("label", { class: "t-lab" }, T("Quali unità?")), el("div", { class: "t-unita" }, T("dalla "), da, T(" alla "), a, nCarte));
   agg();
-  // chi controlla
-  const vedo = el("input", { type: "checkbox", id: "t-vedo" }); vedo.checked = S.vedo;
-  vedo.onchange = () => { S.vedo = vedo.checked; salva(); };
-  box.append(el("label", { class: "t-check", for: "t-vedo" }, vedo,
-    el("span", {}, T("Chi controlla vede le parole e le tocca (telefono dell'insegnante o della coppia). Senza segno: le parole restano nascoste e si scrivono (LIM)."))));
+  // dove si vedono le parole
+  const psel = el("div", { class: "t-scelta" });
+  [[false, "📽️ Alla LIM: parole nascoste, le vedo sul mio telefono"], [true, "👀 Le parole si vedono su questo schermo"]].forEach(([v, n]) => psel.append(
+    el("button", { type: "button", class: "t-opz" + (S.vedo === v ? " on" : ""), on: { click(){ S.vedo = v; salva(); inizio(); } } }, T(n))));
+  box.append(el("label", { class: "t-lab" }, T("Dove si vedono le parole?")), psel,
+    el("p", { class: "t-nota" }, T(S.vedo
+      ? "Va bene sul telefono o sul tablet di chi controlla (anche per giocare in coppia): tocca le parole indovinate."
+      : "Alla LIM ogni carta ha un numero e 8 caselle numerate. Sul telefono apri questa stessa pagina e tocca «📱 Telefono dell'insegnante»: scrivi il numero della carta e vedi le parole. Quando indovinano, tocca la casella alla LIM (o scrivi la parola).")));
 
   box.append(el("div", { class: "t-azioni" },
     el("button", { type: "button", class: "t-btn", on: { click: parti } }, T("▶ Inizia il gioco")),
+    el("button", { type: "button", class: "t-btn t-btn2", on: { click: insegnante } }, T("📱 Telefono dell'insegnante")),
     el("button", { type: "button", class: "t-btn t-btn2", on: { click: stampa } }, T("🖨️ Stampa le carte"))));
   app.append(box);
 }
@@ -117,7 +136,7 @@ function annuncio(){
   app.innerHTML = "";
   app.append(el("p", { class: "t-giro" }, T("Carta " + (G.turno + 1) + " di " + G.totale)), classifica(),
     el("div", { class: "t-tocca" }, el("small", {}, T("Tocca a")), el("strong", {}, chi().nome)),
-    el("p", { class: "t-info" }, T(S.vedo ? "Date il telefono a chi controlla. Pronti?" : "Pronti? Quando toccate VIA, parte il tempo.")),
+    el("p", { class: "t-info" }, T("Pronti? Quando toccate VIA, parte il tempo.")),
     el("div", { class: "t-azioni" }, el("button", { type: "button", class: "t-btn", on: { click: gioca } }, T("▶ Via!"))));
 }
 let timer = null;
@@ -128,15 +147,19 @@ function gioca(){
   const tempoBar = el("div", { class: "t-tempo" }, el("span")), sec = el("span", { class: "t-sec" });
   const punti = el("b", { class: "t-ora" }, "0");
   const fb = el("p", { class: "t-fb", "aria-live": "polite" });
+  const vedi = S.vedo;   // le parole si vedono su questo schermo (telefono/tablet); alla LIM restano nascoste
   const caselle = c.p.map((p, i) => {
-    const b = el("button", { type: "button", class: "t-casella" + (S.vedo ? " vedo" : "") }, S.vedo ? mostra(p) : String(i + 1));
-    if (S.vedo) b.onclick = () => { if (finito) return; if (trovate.has(i)) { trovate.delete(i); b.classList.remove("ok"); } else { trovate.add(i); b.classList.add("ok"); } conta(); };
-    else b.disabled = true;
+    const b = el("button", { type: "button", class: "t-casella" });
+    b.onclick = () => { if (finito) return; if (trovate.has(i)) trovate.delete(i); else trovate.add(i); disegna(); conta(); };
     return b; });
+  const disegna = () => caselle.forEach((b, i) => { const ok = trovate.has(i);
+    b.textContent = (vedi || ok || finito) ? mostra(c.p[i]) : String(i + 1);
+    b.classList.toggle("vedo", vedi); b.classList.toggle("ok", ok); });
+  disegna();
   const conta = () => { punti.textContent = String(trovate.size + extra); if (trovate.size === 8) { fb.className = "t-fb ok"; fb.textContent = T("Bravissimi! Tutte e 8!"); chiudi(); } };
   const carta = el("div", { class: "t-carta" },
     el("img", { src: c.img, alt: "", loading: "eager" }),
-    el("div", { class: "t-carta-testo" }, el("small", {}, T((D.voce || "Unità") + " " + c.u + " · " + D.unita[c.u - 1])), el("h2", {}, T(c.t)),
+    el("div", { class: "t-carta-testo" }, el("small", {}, T("Carta n. " + c.n + " · " + etichetta(c.u))), el("h2", {}, T(c.t)),
       el("p", {}, T("Dite 8 parole su questo argomento!"))));
   app.append(el("div", { class: "t-riga" }, el("span", { class: "t-chi" }, chi().nome), el("span", {}, T("Punti: "), punti), sec), tempoBar, carta,
     el("div", { class: "t-caselle" }, caselle));
@@ -146,7 +169,7 @@ function gioca(){
       const i = c.p.findIndex(p => uguale(v, p));
       if (i < 0){ fb.className = "t-fb no"; fb.textContent = T("«" + v + "»: non è sulla carta."); }
       else if (trovate.has(i)){ fb.className = "t-fb"; fb.textContent = T("«" + mostra(c.p[i]) + "» l'avete già detta."); }
-      else { trovate.add(i); caselle[i].textContent = mostra(c.p[i]); caselle[i].classList.add("ok"); fb.className = "t-fb ok"; fb.textContent = T("Sì! «" + mostra(c.p[i]) + "» +1"); conta(); }
+      else { trovate.add(i); disegna(); fb.className = "t-fb ok"; fb.textContent = T("Sì! «" + mostra(c.p[i]) + "» +1"); conta(); }
       inp.value = ""; inp.focus(); };
     inp.addEventListener("keydown", e => { if (e.key === "Enter") prova(); });
     app.append(el("div", { class: "t-scrivi" }, inp, el("button", { type: "button", class: "t-btn", on: { click: prova } }, T("C'è?"))));
@@ -200,7 +223,7 @@ function stampa(){
   for (let i = 0; i < carte.length; i += 8){
     const foglio = el("div", { class: "s-foglio" });
     carte.slice(i, i + 8).forEach(c => foglio.append(el("div", { class: "s-carta" },
-      el("div", { class: "s-testa" }, el("span", {}, T((D.voce || "Unità") + " " + c.u)), el("strong", {}, T(c.t))),
+      el("div", { class: "s-testa" }, el("span", {}, T("N. " + c.n + " · " + corta(c.u))), el("strong", {}, T(c.t))),
       el("div", { class: "s-corpo" }, el("img", { src: c.img, alt: "" }),
         el("ol", {}, c.p.map(p => el("li", {}, mostra(p))))),
       el("div", { class: "s-piede" }, T("Taboo al contrario · " + D.sigla + " · 1 punto per parola")))));
@@ -211,5 +234,29 @@ function stampa(){
   Promise.all(imgs.map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => setTimeout(() => window.print(), 100));
 }
 
-inizio();
+/* --- telefono dell'insegnante: si scrive il numero della carta che è alla LIM e si vedono le 8 parole --- */
+function insegnante(){
+  clearInterval(timer);
+  try { history.replaceState(null, "", "#insegnante"); } catch(e){}
+  app.innerHTML = "";
+  const num = el("input", { type: "number", inputmode: "numeric", min: "1", max: String(D.carte.length), class: "t-num", placeholder: "N.", "aria-label": T("Numero della carta") });
+  const vista = el("div", { class: "t-ins" });
+  const mostraCarta = n => {
+    const c = D.carte[n - 1]; vista.innerHTML = "";
+    if (!c){ vista.append(el("p", { class: "t-info" }, T("Scrivi il numero della carta che vedi alla LIM (da 1 a " + D.carte.length + ")."))); return; }
+    num.value = n;
+    vista.append(el("small", {}, T("Carta n. " + c.n + " · " + etichetta(c.u))), el("h2", {}, T(c.t)),
+      el("ol", {}, c.p.map(p => { const v = p.split("|"); return el("li", {}, el("strong", {}, T(v[0])), v.length > 1 ? el("small", {}, T(" (va bene anche: " + v.slice(1).join(", ") + ")")) : ""); })));
+  };
+  num.addEventListener("input", () => mostraCarta(+num.value));
+  const freccia = d => el("button", { type: "button", class: "t-btn t-btn2", on: { click(){ const n = Math.min(D.carte.length, Math.max(1, (+num.value || 0) + d)); mostraCarta(n); } } }, d < 0 ? "◀" : "▶");
+  app.append(el("a", { class: "t-back", href: "#", on: { click(e){ e.preventDefault(); history.replaceState(null, "", location.pathname); inizio(); } } }, T("← Torna al gioco")),
+    el("h1", {}, T("📱 Telefono dell'insegnante")),
+    el("p", { class: "t-sub" }, T("Non proiettare questa pagina! Scrivi il numero della carta che è alla LIM: le parole hanno lo stesso numero delle caselle.")),
+    el("div", { class: "t-numriga" }, freccia(-1), num, freccia(1)), vista);
+  mostraCarta(0);
+  setTimeout(() => num.focus(), 50);
+}
+
+if (location.hash === "#insegnante") insegnante(); else inizio();
 })();
