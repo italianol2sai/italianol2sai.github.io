@@ -95,11 +95,13 @@ h3.gruppo{color:var(--accent);font-size:17px;text-transform:none;letter-spacing:
 
 <div class="tabs noprint" role="tablist">
  <button class="tab" role="tab" data-v="classi" aria-selected="true">🏫 Le classi</button>
+ <button class="tab" role="tab" data-v="sillabi" aria-selected="false">📋 Sillabi</button>
  <button class="tab" role="tab" data-v="fonti" aria-selected="false">📕 Attività e fonti</button>
 </div>
 
 <section id="vClassi"></section>
 <section id="vClasse" class="nascosto"></section>
+<section id="vSillabi" class="nascosto"></section>
 <section id="vFonti" class="nascosto"></section>
 </main>
 <div class="toast" id="toast"></div>
@@ -113,14 +115,15 @@ h3.gruppo{color:var(--accent);font-size:17px;text-transform:none;letter-spacing:
 "use strict";
 const CHIAVE = "docenti-classi-v1";
 const STATI = ["da fare", "in corso", "fatto"];
-const LIVELLI = { A0: "Pre-A1 · Alfabetizzazione", A1: "A1", A2: "A2", B1: "B1", B2: "B2", C1: "C1", altro: "Altro" };
+const LIVELLI = { ALFAB: "Alfa basso", ALFA: "Alfa alto", A0: "Pre-A1", A1: "A1", A2: "A2", B1: "B1", B2: "B2", C1: "C1", altro: "Altro" };
 const TURNI = ["", "mattina", "pomeriggio"];
 const selTurno = (v, attr) => `<select ${attr}>${TURNI.map(t => `<option value="${t}" ${t === (v || "") ? "selected" : ""}>${t ? (t === "mattina" ? "☀️ mattina" : "🌙 pomeriggio") : "—"}</option>`).join("")}</select>`;
-const AREE = ["Leggere e scrivere", "Comunicare", "Grammatica", "Lessico", "Vivere in Italia", "Educazione civica", "Ripasso", "Verifica", "Altro"];
+const AREE = ["Ascolto", "Lettura", "Interazione orale e scritta", "Produzione orale", "Produzione scritta", "Alfabetizzazione", "Fonologia e ortografia", "Lessico e temi", "Grammatica", "Grammatica (solo formule)", "Educazione civica", "Ripasso", "Verifica", "Altro"];
 const $ = s => document.querySelector(s);
 const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SIL = l => (D && D.sillabi && D.sillabi[l]) || (window.SILLABO || {})[l];
 const nomeLiv = l => l ? (LIVELLI[l] || l) : "Tutti i livelli";
-const livTesto = c => c.livelli.length ? c.livelli.map(l => l === "A0" ? "A0 Alfa" : l).join(" + ") : "livelli da scegliere";
+const livTesto = c => c.livelli.length ? c.livelli.map(l => l === "A0" ? "Pre-A1" : l === "ALFA" ? "Alfa alto" : l === "ALFAB" ? "Alfa basso" : l).join(" + ") : "livelli da scegliere";
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
 const oggi = () => new Date().toISOString().slice(0, 10);
 
@@ -158,9 +161,10 @@ function carica() {
       $("#tieniMia").onclick = () => { D.base = sito.aggiornato; salva(); a.classList.add("nascosto"); };
     }
   } else D = copia(sito);
+  D.sillabi = D.sillabi || {};
   D.classi.forEach(sistema);
 }
-function copia(sito) { return { base: sito.aggiornato, classi: JSON.parse(JSON.stringify(sito.classi || [])) }; }
+function copia(sito) { return { base: sito.aggiornato, classi: JSON.parse(JSON.stringify(sito.classi || [])), sillabi: JSON.parse(JSON.stringify(sito.sillabi || {})) }; }
 function sistema(c) {
   c.id = c.id || nuovoId(); c.obiettivi = c.obiettivi || []; c.programma = c.programma || [];
   if (!Array.isArray(c.livelli)) c.livelli = c.livello ? [c.livello] : []; delete c.livello;
@@ -265,9 +269,10 @@ function mostraClasse() {
   <h2>📋 Sillabo</h2>
   <p class="piccolo noprint">Gli obiettivi della classe, divisi per livello. Puoi cambiarli, toglierli o aggiungerne. Sotto ogni obiettivo ci sono le attività del sito che lo coprono.</p>
   <div class="barra noprint">
-    ${c.livelli.filter(l => window.SILLABO[l]).map(l => `<button data-carica="${l}">${c.obiettivi.some(o => o.livello === l) ? "↺ Rimetti il sillabo " : "📥 Carica il sillabo "}${l}</button>`).join("")}
+    ${c.livelli.filter(l => SIL(l)).map(l => `<button data-carica="${l}">${c.obiettivi.some(o => o.livello === l) ? "↺ Rimetti il sillabo " : "📥 Carica il sillabo "}${l}</button>`).join("")}
     <button id="nuovoOb">+ Obiettivo</button>
   </div>
+  <p class="piccolo">${c.livelli.filter(l => SIL(l)).map(l => `<b>${h(nomeLiv(l))}</b>: ${h(SIL(l).fonte || "")}${SIL(l).ore ? " · " + h(SIL(l).ore) : ""}`).join("<br>")}</p>
   <div class="card" id="sillabo">${sillaboHtml(c)}</div>
 
   <h2>🗓️ Programma</h2>
@@ -295,7 +300,7 @@ function mostraClasse() {
   el.querySelectorAll("[data-liv]").forEach(cb => cb.onchange = () => {
     const l = cb.dataset.liv;
     c.livelli = Object.keys(LIVELLI).filter(k => k === l ? cb.checked : c.livelli.includes(k));
-    if (cb.checked && window.SILLABO[l] && !c.obiettivi.some(o => o.livello === l)) caricaSillabo(c, l);
+    if (cb.checked && SIL(l) && !c.obiettivi.some(o => o.livello === l)) caricaSillabo(c, l);
     salva(); mostraClasse();
   });
   el.querySelectorAll("[data-carica]").forEach(b => b.onclick = () => {
@@ -312,7 +317,7 @@ function mostraClasse() {
 }
 let filtroGruppo = "";
 function caricaSillabo(c, l) {
-  const S = window.SILLABO[l]; if (!S) return;
+  const S = SIL(l); if (!S) return;
   const nuovi = S.obiettivi.map(([area, testo, att]) => ({ id: nuovoId(), livello: l, area, testo, attivita: att.slice(), stato: "da fare" }));
   const i = c.obiettivi.findIndex(o => o.livello === l);
   c.obiettivi = c.obiettivi.filter(o => o.livello !== l);
@@ -401,7 +406,16 @@ function aggiornaObiettivo(c, oid) {
   o.stato = l.every(p => p.stato === "fatto") ? "fatto" : (l.some(p => p.stato !== "da fare") ? "in corso" : o.stato === "fatto" ? "in corso" : o.stato);
 }
 function apriCerca(c) {
-  const box = $("#cerca"); box.classList.remove("nascosto");
+  cercaAttivita("#cerca", (href, b) => {
+      const o = c.obiettivi.find(o => o.attivita.includes(href));
+      const lc = CATMAP[href] && CATMAP[href].livello, lg = o ? o.livello || "" : (filtroGruppo || (c.livelli.find(l => lc && lc.includes(l)) || ""));
+      c.programma.push({ id: nuovoId(), href, titolo: titolo(href), stato: "da fare", turno: turnoBase(c), livello: lg, data: "", obiettivo: o ? o.id : "", note: "" });
+      salva(); b.textContent = "✓ Aggiunta"; b.disabled = true;
+      document.querySelector("#prog").innerHTML = programmaHtml(c); legaProgramma(c);
+  });
+}
+function cercaAttivita(sel, aggiungi) {
+  const box = $(sel); box.classList.remove("nascosto");
   box.innerHTML = `<div style="display:flex;gap:8px"><input id="q" placeholder="Cerca un'attività: salute, passato prossimo, escape room…" autocomplete="off"><button id="chiudiCerca">Chiudi</button></div>
     <div class="risultati" id="ris"></div>`;
   const q = $("#q"), ris = $("#ris");
@@ -411,16 +425,59 @@ function apriCerca(c) {
     ris.innerHTML = CAT.length ? l.map(x => `<div class="ris"><div><a href="${h(link(x.href))}" target="_blank">${h(x.titolo)}</a> ${x.livello ? `<span class="liv">${h(x.livello)}</span>` : ""}
       <span class="fonte">${h(x.sezione)} · ${h(fonteBreve(x.href))}</span></div><button class="mini" data-h="${h(x.href)}">+ Aggiungi</button></div>`).join("") || '<p class="piccolo">Nessuna attività trovata.</p>'
       : '<p class="piccolo">Non riesco a leggere l\'elenco delle attività (apri la pagina dal sito, non dal file).</p>';
-    ris.querySelectorAll("button[data-h]").forEach(b => b.onclick = () => {
-      const href = b.dataset.h; const o = c.obiettivi.find(o => o.attivita.includes(href));
-      const lc = CATMAP[href] && CATMAP[href].livello, lg = o ? o.livello || "" : (filtroGruppo || (c.livelli.find(l => lc && lc.includes(l)) || ""));
-      c.programma.push({ id: nuovoId(), href, titolo: titolo(href), stato: "da fare", turno: turnoBase(c), livello: lg, data: "", obiettivo: o ? o.id : "", note: "" });
-      salva(); b.textContent = "✓ Aggiunta"; b.disabled = true;
-      document.querySelector("#prog").innerHTML = programmaHtml(c); legaProgramma(c);
-    });
+    ris.querySelectorAll("button[data-h]").forEach(b => b.onclick = () => aggiungi(b.dataset.h, b));
   };
   q.oninput = disegna; disegna(); q.focus();
-  $("#chiudiCerca").onclick = () => box.classList.add("nascosto");
+  box.querySelector("#chiudiCerca").onclick = () => box.classList.add("nascosto");
+}
+
+/* ---------- vista: i sillabi di base (si possono integrare) ---------- */
+let livSil = "A1";
+function sillaboModificabile(l) {
+  if (!D.sillabi[l]) D.sillabi[l] = JSON.parse(JSON.stringify(window.SILLABO[l] || { nome: nomeLiv(l), ore: "", fonte: "Sillabo scritto dai docenti", obiettivi: [] }));
+  D.sillabi[l].modificato = oggi(); return D.sillabi[l];
+}
+function mostraSillabi() {
+  const el = $("#vSillabi"), S = SIL(livSil) || { nome: nomeLiv(livSil), fonte: "", ore: "", obiettivi: [] };
+  const aree = [...new Set(S.obiettivi.map(o => o[0]))];
+  el.innerHTML = `<p class="piccolo">I sillabi di base per livello, presi dai documenti ufficiali e scritti in parole semplici. Quando una classe sceglie un livello, il sillabo viene copiato nella classe.
+      <b>Puoi integrarli</b>: cambiare un obiettivo, aggiungerne, toglierne, collegare altre attività del sito. Le modifiche valgono per le classi che caricano il sillabo da ora in poi.</p>
+    <div class="barra">${Object.keys(LIVELLI).filter(l => SIL(l) || ["B2", "C1"].includes(l)).map(l => `<button class="tab" data-ls="${l}" aria-selected="${l === livSil}">${h(nomeLiv(l))}${D.sillabi[l] ? " ✏️" : ""}</button>`).join("")}</div>
+    <div class="card">
+      <h2 style="margin:0">${h(S.nome)} ${S.ore ? `<span class="piccolo">· ${h(S.ore)}</span>` : ""}</h2>
+      <label style="margin-top:6px">Fonte</label><input id="silFonte" value="${h(S.fonte)}">
+      ${D.sillabi[livSil] ? `<p class="avviso" style="margin:10px 0 0">✏️ Sillabo integrato da voi (ultima modifica ${h(D.sillabi[livSil].modificato || "")}). <button class="mini" id="silBase">↺ Torna al sillabo di base</button></p>` : ""}
+      ${aree.map(a => `<h3>${h(a)}</h3>` + S.obiettivi.map((o, i) => o[0] !== a ? "" : `
+        <div class="ob" data-i="${i}" style="grid-template-columns:1fr auto">
+          <div><input class="testo" data-f="testo" value="${h(o[1])}">
+            <div class="chips">${o[2].map((x, j) => `<span class="chip"><a href="${h(link(x))}" target="_blank" style="color:inherit;text-decoration:none">${h(titolo(x))}</a> <button class="x noprint" data-tolto="${j}" title="Togli" style="font-size:14px;padding:0 2px">✕</button></span>`).join("")}
+              <button class="mini noprint" data-f="att">+ attività</button>
+              <select class="noprint" data-f="area" style="width:auto;font-size:12px;padding:1px 4px">${[...new Set([...AREE, a])].map(x => `<option ${x === a ? "selected" : ""}>${h(x)}</option>`).join("")}</select></div>
+            <div class="cerca-box nascosto noprint" id="cs${i}"></div></div>
+          <button class="x noprint" data-f="via" title="Togli l'obiettivo">✕</button>
+        </div>`).join("")).join("") || '<p class="piccolo">Nessun obiettivo: aggiungine uno.</p>'}
+      <div class="barra noprint"><select id="silArea" style="width:auto">${AREE.map(x => `<option>${h(x)}</option>`).join("")}</select><button id="silNuovo">+ Obiettivo</button></div>
+    </div>
+    <div class="barra noprint"><button id="silXls">⬇️ Excel (tutti i sillabi)</button><button id="silDoc">⬇️ Word (tutti i sillabi)</button><button onclick="window.print()">🖨️ Stampa</button><button id="silSalva">💾 Salva file</button></div>
+    <p class="piccolo noprint">Le integrazioni restano su questo dispositivo. Per darle a tutti i docenti: 💾 Salva file e mandalo a Claude nella chat.</p>`;
+  el.querySelectorAll("[data-ls]").forEach(b => b.onclick = () => { livSil = b.dataset.ls; mostraSillabi(); });
+  const mod = f => { const M = sillaboModificabile(livSil); f(M); salva(); mostraSillabi(); };
+  $("#silFonte").onchange = e => mod(M => M.fonte = e.target.value);
+  if ($("#silBase")) $("#silBase").onclick = () => { if (confirm("Togliere le vostre integrazioni e tornare al sillabo di base " + livSil + "?")) { delete D.sillabi[livSil]; salva(); mostraSillabi(); } };
+  $("#silNuovo").onclick = () => mod(M => M.obiettivi.push([$("#silArea").value, "Nuovo obiettivo", []]));
+  el.querySelectorAll(".ob[data-i]").forEach(r => {
+    const i = +r.dataset.i;
+    r.querySelector('[data-f="testo"]').onchange = e => mod(M => M.obiettivi[i][1] = e.target.value);
+    r.querySelector('[data-f="area"]').onchange = e => mod(M => M.obiettivi[i][0] = e.target.value);
+    r.querySelector('[data-f="via"]').onclick = () => mod(M => M.obiettivi.splice(i, 1));
+    r.querySelectorAll("[data-tolto]").forEach(b => b.onclick = () => mod(M => M.obiettivi[i][2].splice(+b.dataset.tolto, 1)));
+    r.querySelector('[data-f="att"]').onclick = () => cercaAttivita("#cs" + i, href => mod(M => { if (!M.obiettivi[i][2].includes(href)) M.obiettivi[i][2].push(href); }));
+  });
+  const righe = () => Object.keys(LIVELLI).filter(l => SIL(l)).flatMap(l => SIL(l).obiettivi.map(o => [nomeLiv(l), o[0], o[1], o[2].map(titolo).join("; "), SIL(l).fonte]));
+  $("#silXls").onclick = () => scaricaXlsx([["Sillabi", [["Livello", "Area", "Obiettivo", "Attività del sito", "Fonte"], ...righe()]]], "Sillabi per livello");
+  $("#silDoc").onclick = () => scaricaDoc("Sillabi per livello", Object.keys(LIVELLI).filter(l => SIL(l)).map(l => `<h1>${h(nomeLiv(l))}</h1><p><b>Fonte:</b> ${h(SIL(l).fonte)}${SIL(l).ore ? "<br><b>Ore:</b> " + h(SIL(l).ore) : ""}</p>` +
+    tabellaHtml(["Area", "Obiettivo", "Attività del sito"], SIL(l).obiettivi.map(o => [o[0], o[1], o[2].map(titolo).join("; ")]))).join('<br style="page-break-before:always">'), "Sillabi per livello");
+  $("#silSalva").onclick = salvaFile;
 }
 
 /* ---------- vista: attività e fonti ---------- */
@@ -503,14 +560,14 @@ function scaricaDoc(titoloDoc, corpo, nome) {
 }
 function scarica(blob, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 function salvaFile() {
-  scarica(new Blob([JSON.stringify({ tipo: "classi-docenti-italianol2sai", salvato: new Date().toISOString(), classi: D.classi }, null, 1)], { type: "application/json" }), "classi-docenti-" + oggi() + ".json");
+  scarica(new Blob([JSON.stringify({ tipo: "classi-docenti-italianol2sai", salvato: new Date().toISOString(), classi: D.classi, sillabi: D.sillabi }, null, 1)], { type: "application/json" }), "classi-docenti-" + oggi() + ".json");
   avviso("💾 File salvato: mandalo a Claude nella chat per metterlo sul sito");
 }
 $("#fileApri").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const j = JSON.parse(await f.text()); if (!Array.isArray(j.classi)) throw 0;
     if (!confirm("Sostituire le classi di questo browser con quelle del file (" + j.classi.length + " classi)?")) return;
-    D.classi = j.classi; D.classi.forEach(sistema); salva(); vista("classi"); avviso("📂 Classi caricate dal file");
+    D.classi = j.classi; if (j.sillabi) D.sillabi = j.sillabi; D.classi.forEach(sistema); salva(); vista("classi"); avviso("📂 Classi caricate dal file");
   } catch (err) { avviso("⚠️ Questo file non è un file delle classi"); }
   e.target.value = "";
 };
@@ -532,17 +589,19 @@ function vista(v) {
   $("#vClassi").classList.toggle("nascosto", v !== "classi");
   $("#vClasse").classList.toggle("nascosto", v !== "classe");
   $("#vFonti").classList.toggle("nascosto", v !== "fonti");
-  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.v === v || (v === "classe" && t.dataset.v === "classi"))));
+  $("#vSillabi").classList.toggle("nascosto", v !== "sillabi");
+  document.querySelectorAll(".tabs .tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.v === v || (v === "classe" && t.dataset.v === "classi"))));
   if (v === "classi") { corrente = null; try { history.replaceState(null, "", location.pathname); } catch (e) {} mostraClassi(); }
   if (v === "classe") mostraClasse();
+  if (v === "sillabi") { try { history.replaceState(null, "", "#sillabi"); } catch (e) {} mostraSillabi(); }
   if (v === "fonti") { try { history.replaceState(null, "", "#fonti"); } catch (e) {} mostraFonti(); }
   window.scrollTo(0, 0);
 }
-function mostra() { const id = location.hash.slice(1); if (id === "fonti") vista("fonti"); else if (id && D.classi.some(c => c.id === id)) apri(id); else vista("classi"); }
-document.querySelectorAll(".tab").forEach(t => t.onclick = () => vista(t.dataset.v));
+function mostra() { const id = location.hash.slice(1); if (id === "fonti" || id === "sillabi") vista(id); else if (id && D.classi.some(c => c.id === id)) apri(id); else vista("classi"); }
+document.querySelectorAll(".tabs .tab").forEach(t => t.onclick = () => vista(t.dataset.v));
 function avvia() {
 carica(); mostra();
-caricaCatalogo().then(() => { if (!$("#vClasse").classList.contains("nascosto")) mostraClasse(); if (!$("#vFonti").classList.contains("nascosto")) mostraFonti(); });
+caricaCatalogo().then(() => { if (!$("#vClasse").classList.contains("nascosto")) mostraClasse(); if (!$("#vFonti").classList.contains("nascosto")) mostraFonti(); if (!$("#vSillabi").classList.contains("nascosto")) mostraSillabi(); });
 }
 $("#fChiave").onsubmit = async e => { e.preventDefault(); $("#errChiave").textContent = "Controllo…";
   if (!await entra($("#pw").value, $("#ricorda").checked)) $("#errChiave").textContent = "❌ Password sbagliata"; };
