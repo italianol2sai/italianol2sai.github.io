@@ -127,7 +127,7 @@ def classify(it):
         ty = "esercizi"
     elif ext and any(g in low for g in GAME_SITES):
         ty = "giochi"
-    elif low.startswith("giochi/") or title.lower().startswith("giochi"):
+    elif low.startswith(("giochi/", "taboo/")) or title.lower().startswith("giochi"):
         ty = "giochi"
     elif low.endswith("esercizi.html") or low.startswith("eserciziario-a1/") or title.lower().startswith(("esercizi", "scheda")):
         ty = "esercizi"
