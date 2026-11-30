@@ -115,7 +115,7 @@ h3.gruppo{color:var(--accent);font-size:17px;text-transform:none;letter-spacing:
 "use strict";
 const CHIAVE = "docenti-classi-v1";
 const STATI = ["da fare", "in corso", "fatto"];
-const LIVELLI = { ALFAB: "Alfa basso", ALFA: "Alfa alto", A0: "Pre-A1", A1: "A1", A2: "A2", B1: "B1", B2: "B2", C1: "C1", altro: "Altro" };
+const LIVELLI = { ALFAB: "Alfa basso", ALFA: "Alfa alto", A0: "Pre-A1", A1: "A1", A1P: "A1+", A2: "A2", B1: "B1", B2: "B2", C1: "C1", altro: "Altro" };
 const TURNI = ["", "mattina", "pomeriggio"];
 const selTurno = (v, attr) => `<select ${attr}>${TURNI.map(t => `<option value="${t}" ${t === (v || "") ? "selected" : ""}>${t ? (t === "mattina" ? "☀️ mattina" : "🌙 pomeriggio") : "—"}</option>`).join("")}</select>`;
 const AREE = ["Ascolto", "Lettura", "Interazione orale e scritta", "Produzione orale", "Produzione scritta", "Alfabetizzazione", "Fonologia e ortografia", "Lessico e temi", "Grammatica", "Grammatica (solo formule)", "Educazione civica", "Ripasso", "Verifica", "Altro"];
@@ -123,7 +123,7 @@ const $ = s => document.querySelector(s);
 const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const SIL = l => (D && D.sillabi && D.sillabi[l]) || (window.SILLABO || {})[l];
 const nomeLiv = l => l ? (LIVELLI[l] || l) : "Tutti i livelli";
-const livTesto = c => c.livelli.length ? c.livelli.map(l => l === "A0" ? "Pre-A1" : l === "ALFA" ? "Alfa alto" : l === "ALFAB" ? "Alfa basso" : l).join(" + ") : "livelli da scegliere";
+const livTesto = c => c.livelli.length ? c.livelli.map(l => LIVELLI[l] || l).join(" + ") : "livelli da scegliere";
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
 const oggi = () => new Date().toISOString().slice(0, 10);
 
