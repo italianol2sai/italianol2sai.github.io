@@ -136,7 +136,7 @@ function gioca(){
   const conta = () => { punti.textContent = String(trovate.size + extra); if (trovate.size === 8) { fb.className = "t-fb ok"; fb.textContent = T("Bravissimi! Tutte e 8!"); chiudi(); } };
   const carta = el("div", { class: "t-carta" },
     el("img", { src: c.img, alt: "", loading: "eager" }),
-    el("div", { class: "t-carta-testo" }, el("small", {}, T("Unità " + c.u + " · " + D.unita[c.u - 1])), el("h2", {}, T(c.t)),
+    el("div", { class: "t-carta-testo" }, el("small", {}, T((D.voce || "Unità") + " " + c.u + " · " + D.unita[c.u - 1])), el("h2", {}, T(c.t)),
       el("p", {}, T("Dite 8 parole su questo argomento!"))));
   app.append(el("div", { class: "t-riga" }, el("span", { class: "t-chi" }, chi().nome), el("span", {}, T("Punti: "), punti), sec), tempoBar, carta,
     el("div", { class: "t-caselle" }, caselle));
@@ -200,7 +200,7 @@ function stampa(){
   for (let i = 0; i < carte.length; i += 8){
     const foglio = el("div", { class: "s-foglio" });
     carte.slice(i, i + 8).forEach(c => foglio.append(el("div", { class: "s-carta" },
-      el("div", { class: "s-testa" }, el("span", {}, T("Unità " + c.u)), el("strong", {}, T(c.t))),
+      el("div", { class: "s-testa" }, el("span", {}, T((D.voce || "Unità") + " " + c.u)), el("strong", {}, T(c.t))),
       el("div", { class: "s-corpo" }, el("img", { src: c.img, alt: "" }),
         el("ol", {}, c.p.map(p => el("li", {}, mostra(p))))),
       el("div", { class: "s-piede" }, T("Taboo al contrario · " + D.sigla + " · 1 punto per parola")))));

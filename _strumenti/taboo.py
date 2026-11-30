@@ -131,10 +131,36 @@ B1 = [
    ("In partenza", "b1-biblioteca.jpg", "valigia, biglietto, stazione, aeroporto, prenotazione, passaporto, check-in, bagaglio")]),
 ]
 
+# Italiano anch'io (Ornimi) · eserciziario A1: una carta per scheda (immagini prese da altre pagine del sito)
+ES_A1 = [
+ ("eserciziario-a1/scheda-01.html", "Mi presento", [("MI PRESENTO", "alfa-ciao-io-sono/img/alfa1-classe.jpg", "NOME, COGNOME, ANNI|ETÀ, PAESE, NAZIONALITÀ, LINGUA|LINGUE, ABITO|ABITARE|INDIRIZZO, PIACERE")]),
+ ("eserciziario-a1/scheda-02.html", "Com'è?", [("COM'È? LA PERSONA", "alfa-mi-descrivo/img/alfa4-vestiti.jpg", "ALTO, BASSO, MAGRO, GIOVANE, CAPELLI, OCCHI, SIMPATICO, GENTILE")]),
+ ("eserciziario-a1/scheda-03.html", "In classe", [("IN CLASSE", "alfa-vado-al-corso/img/alfa2-scuola.jpg", "INSEGNANTE|MAESTRA|PROFESSORE, COMPAGNO|COMPAGNI|STUDENTE, LAVAGNA, QUADERNO, PENNA, LIBRO, BANCO, ZAINO")]),
+ ("eserciziario-a1/scheda-04.html", "Che lavoro fai?", [("CHE LAVORO FAI?", "alfa-quale-lavoro/img/alfa13-mestieri.jpg", "CUOCO, CAMERIERE, MURATORE, BADANTE, COMMESSO|COMMESSA, MECCANICO, INFERMIERE|INFERMIERA, AUTISTA")]),
+ ("eserciziario-a1/scheda-05.html", "Che tempo fa? Usciamo?", [("LE STAGIONI E IL TEMPO", "alfa-le-mie-emozioni/img/alfa5-fermata.jpg", "PRIMAVERA, ESTATE, AUTUNNO, INVERNO, SOLE, PIOGGIA|PIOVE, FREDDO, CALDO")]),
+ ("eserciziario-a1/scheda-06.html", "La mia casa", [("LA MIA CASA", "alfa-la-mia-casa/img/alfa7-casa.jpg", "CUCINA, BAGNO, CAMERA|CAMERA DA LETTO, SOGGIORNO|SALOTTO, LETTO, TAVOLO, DIVANO, FINESTRA")]),
+ ("eserciziario-a1/scheda-07.html", "La mia famiglia", [("LA MIA FAMIGLIA", "a2-come-eravamo/img/a2-album.jpg", "MADRE|MAMMA, PADRE|PAPÀ, FRATELLO, SORELLA, FIGLIO|FIGLIA, MARITO, MOGLIE, NONNO|NONNA")]),
+ ("eserciziario-a1/scheda-08.html", "A tavola", [("A TAVOLA", "alfa-faccio-la-spesa/img/alfa11-mercato.jpg", "COLAZIONE, PRANZO, CENA, PANE, PASTA, CARNE, PESCE, FRUTTA"),
+                                              ("I NEGOZI DEL CIBO", "alfa-faccio-la-spesa/img/alfa11-mercato.jpg", "PANETTIERE|PANIFICIO, MACELLAIO|MACELLERIA, PESCIVENDOLO|PESCHERIA, FRUTTIVENDOLO, SUPERMERCATO, MERCATO, ALIMENTARI, BAR")]),
+ ("eserciziario-a1/scheda-09.html", "La mia giornata", [("LA MIA GIORNATA", "alfa-la-mia-giornata/img/alfa3-giornata.jpg", "MI SVEGLIO|SVEGLIARSI|SVEGLIA, COLAZIONE, MI LAVO|LAVARSI, MI VESTO|VESTIRSI, LAVORO|LAVORARE, PRANZO, CENA, DORMO|DORMIRE")]),
+ ("eserciziario-a1/scheda-10.html", "Vestiti e colori", [("I VESTITI", "flashcard-abbigliamento/img/01-la-maglietta.png", "MAGLIETTA, PANTALONI, GONNA, GIACCA, SCARPE, CAPPELLO, CAMICIA, MAGLIONE"),
+                                                      ("I COLORI", "flashcard-abbigliamento/img/02-i-pantaloni.png", "ROSSO, BLU, GIALLO, VERDE, NERO, BIANCO, GRIGIO, MARRONE")]),
+ ("eserciziario-a1/scheda-11.html", "In città", [("IN CITTÀ", "alfa-mi-scusi-dove/img/alfa9-piazza.jpg", "PIAZZA, STRADA|VIA, BANCA, POSTA, FARMACIA, SUPERMERCATO, STAZIONE, OSPEDALE")]),
+ ("eserciziario-a1/scheda-12.html", "In viaggio", [("IN VIAGGIO", "flashcard-citta/img/02-il-treno.png", "TRENO, AUTOBUS, METRO|METROPOLITANA, AEREO, BIGLIETTO, BINARIO, VALIGIA, ABBONAMENTO")]),
+ ("eserciziario-a1/scheda-13.html", "Dal medico", [("DAL MEDICO", "alfa-la-mia-salute/img/alfa6-medico.jpg", "MEDICO|DOTTORE, FEBBRE, TOSSE, MAL DI TESTA|TESTA, MEDICINA, RICETTA, FARMACIA, VISITA")]),
+ ("eserciziario-a1/scheda-14.html", "Alla posta", [("ALLA POSTA", "flashcard-citta/img/07-la-posta.png", "PACCO, LETTERA, RACCOMANDATA, FRANCOBOLLO, SPORTELLO, MITTENTE, DESTINATARIO, SPEDIRE")]),
+ ("eserciziario-a1/scheda-15.html", "I documenti", [("I DOCUMENTI", "alfa-ciao-io-sono/img/alfa1-cartellino.jpg", "PASSAPORTO, CARTA D'IDENTITÀ|CIE, PERMESSO DI SOGGIORNO|PERMESSO, CODICE FISCALE, TESSERA SANITARIA, PATENTE, FOTO|FOTOGRAFIA, FIRMA")]),
+ ("eserciziario-a1/scheda-16.html", "In ufficio e al Comune", [("AL COMUNE", "flashcard-citta/img/14-il-comune.png", "ANAGRAFE, RESIDENZA, CERTIFICATO, SPORTELLO, IMPIEGATO|IMPIEGATA, MODULO, FILA|CODA, NUMERO")]),
+ ("eserciziario-a1/scheda-17.html", "La raccolta differenziata", [("LA RACCOLTA DIFFERENZIATA", "a2-l-ambiente/img/a2-spiaggia-pulita.jpg", "PLASTICA, CARTA, VETRO, ORGANICO|UMIDO, INDIFFERENZIATO|INDIFFERENZIATA, BIDONE|CASSONETTO, SACCHETTO|BUSTA, LATTINA|ALLUMINIO")]),
+ ("eserciziario-a1/scheda-18.html", "Feste e servizi", [("LE FESTE IN ITALIA", "a2-i-desideri/img/a2-ricongiungimento.jpg", "NATALE, PASQUA, CAPODANNO, FERRAGOSTO, FESTA DELLA REPUBBLICA, LIBERAZIONE, SAN NICOLA, REGALO|REGALI")]),
+ ("eserciziario-a1/scheda-19.html", "Le feste popolari", [("LA FESTA DEL PAESE", "alfa-cosa-fai-domani/img/alfa14-tempo-libero.jpg", "PROCESSIONE, SANTO|SANTO PATRONO, BANDA|MUSICA, FUOCHI D'ARTIFICIO|FUOCHI, LUMINARIE|LUCI, BANCARELLE, PIAZZA, BALLARE|BALLO")]),
+]
+
 LIVELLI = {
  "alfa": ("Senza frontiere · Alfabetizzazione", "ALFA", ALFA, "../#alfa-percorso", True),
  "a2": ("Nuovo Senza frontiere 2 · A2", "A2", A2, "../#a2-vivere-insieme", False),
  "b1": ("Nuovo Senza frontiere 3 · B1", "B1", B1, "../#b1-cittadini", False),
+ "eserciziario-a1": ("Italiano anch'io · eserciziario A1", "A1", ES_A1, "../#a1-eserciziario", True),
 }
 
 ICONE = """<link rel="icon" href="/favicon.ico" sizes="any">
@@ -168,14 +194,15 @@ os.makedirs("taboo", exist_ok=True)
 for liv, (libro, sigla, unita, indietro, maiusc) in LIVELLI.items():
     carte = []
     for i, (cart, nome, cc) in enumerate(unita, 1):
-        assert os.path.isdir(cart), cart
+        assert os.path.exists(cart), cart
         for arg, img, parole in cc:
             p = [x.strip() for x in parole.split(",")]
             assert len(p) == 8, (arg, len(p))
-            assert os.path.exists("%s/img/%s" % (cart, img)), img
-            carte.append({"u": i, "t": arg, "img": "../%s/img/%s" % (cart, img), "p": p})
+            img = img if "/" in img else "%s/img/%s" % (cart, img)   # Senza frontiere: solo il nome del file
+            assert os.path.exists(img), img
+            carte.append({"u": i, "t": arg, "img": "../" + img, "p": p})
     titolo = "Taboo al contrario · " + libro
-    dati = {"livello": liv, "maiuscolo": maiusc, "libro": libro, "sigla": sigla, "indietro": indietro,
+    dati = {"voce": "Scheda" if liv.startswith("eserciziario") else "Unità", "livello": liv, "maiuscolo": maiusc, "libro": libro, "sigla": sigla, "indietro": indietro,
             "unita": [n for _, n, _ in unita], "carte": carte}
     open("taboo/%s.html" % liv, "w", encoding="utf-8").write(PAGINA % {
         "titolo": html.escape(titolo.upper() if maiusc else titolo), "icone": ICONE, "classe": "maiusc" if maiusc else "",
