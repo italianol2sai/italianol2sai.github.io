@@ -129,7 +129,7 @@ function stima(){
   return Math.max(0, Math.min(2, Math.round(x)));
 }
 function righe(){
-  const r = ["LIVELLO RAGGIUNTO: "+LIV[stima()]+" · GIUSTE "+S.done.filter(d=>d.ok).length+" SU "+S.done.length, ""];
+  const r = ["GRADINO RAGGIUNTO: "+LIV[stima()]+" · ⭐ "+S.done.filter(d=>d.ok).length+" GIUSTE SU "+S.done.length, ""];
   S.done.forEach((d,n)=>{ const it=T.items[d.i];
     r.push((n+1)+". ["+LIV[d.d]+"] "+(it.short||((T.temi[it.tema]||{}).t)||"")+": "+(d.a||"-")+" "+(d.ok?"✓":"✗")); });
   return r;
