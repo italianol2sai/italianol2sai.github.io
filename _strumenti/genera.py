@@ -81,6 +81,7 @@ if __name__ == "__main__":
     from unita_avanzato import PAGINE as AVANZATO
     from unita_avanzato2 import PAGINE as AVANZATO2
     from unita_cucina_pro import PAGINE as CUCINA_PRO
+    from unita_sillabi_extra import PAGINE as SILLABI_EXTRA
     import teoria_vecchie  # riquadri «La regola» sulle pagine di grammatica più vecchie
     build("corpo-dottore/esercizi.html", CORPO)
     build("cercare-casa/esercizi.html", CASA)
@@ -132,7 +133,7 @@ if __name__ == "__main__":
     os.makedirs("grammatica", exist_ok=True)
     os.makedirs("avanzato", exist_ok=True)
     os.makedirs("cucina-pro", exist_ok=True)
-    for path, dati in ESERCIZIARIO + PERCORSO + GRAM_EXTRA + AVANZATO + AVANZATO2 + CUCINA_PRO:
+    for path, dati in ESERCIZIARIO + PERCORSO + GRAM_EXTRA + AVANZATO + AVANZATO2 + CUCINA_PRO + SILLABI_EXTRA:
         build(path, dati)
     for path, dati in ESAMI + SIMULAZIONI + SIM_B2C1:
         build(path, dati)
