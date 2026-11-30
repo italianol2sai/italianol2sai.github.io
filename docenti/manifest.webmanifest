@@ -1,0 +1,14 @@
+{
+  "id": "/docenti/",
+  "name": "Area docenti · Italiano L2 ETNIE",
+  "short_name": "Area docenti",
+  "start_url": "/docenti/",
+  "scope": "/docenti/",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "/docenti/icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/docenti/icona-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
