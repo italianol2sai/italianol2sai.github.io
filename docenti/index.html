@@ -74,6 +74,27 @@ td.n{color:var(--muted);width:28px} td.att a{font-weight:600}
 .livs{display:flex;flex-wrap:wrap;gap:6px 14px}.livs label{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--ink)}.livs input{width:auto}
 h3.gruppo{color:var(--accent);font-size:17px;text-transform:none;letter-spacing:0;border-bottom:2px solid var(--accent);padding-bottom:2px;margin-top:22px}
 @media (max-width:600px){.ob{grid-template-columns:1fr auto}.ob select.stato{grid-column:1/3}}
+.gruppi{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button.g[aria-pressed=true],button.mini[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.g small{opacity:.75;font-size:12px}
+.passi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+button.passo{text-align:left;padding:10px 12px;border-radius:14px;font-weight:600;line-height:1.25}
+button.passo b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);font-size:13px;margin-right:4px}
+button.passo small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+button.passo[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)} button.passo[aria-selected=true] small{color:inherit;opacity:.8}
+button.passo[aria-selected=true] b{background:var(--accent);color:var(--accent-ink)}
+.ob2{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px dashed var(--line)}
+.ob2 .obt{font-weight:600;color:var(--ink)} .ob2 a.obt{color:var(--accent)}
+.ob2 input.testo{font-weight:600;padding:4px 6px}
+.ob2 input.nota{margin-top:4px;font-size:13px;padding:3px 8px;border-style:dashed}
+.pill{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;border:1px solid var(--line);background:var(--soft);display:inline-block}
+.pill[data-s="fatto"]{border-color:var(--done)} .pill[data-s="in corso"]{border-color:var(--doing)} .pill[data-s="da ripetere"]{border-color:#7c3aed}
+.riass{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px} .riass .prog{flex:1 1 100%}
+.prog.grande{height:12px}
+label.rp{display:flex;gap:8px;align-items:baseline;font-size:14px;color:var(--ink);padding:5px 2px;border-top:1px solid var(--line)} label.rp input{width:auto}
+.card.lez{margin-top:10px}
+.ob2.coda{grid-template-columns:auto 1fr auto}
+@media (max-width:600px){.passi{grid-template-columns:1fr}.ob2{grid-template-columns:auto 1fr}.ob2>button.mini,.ob2>button.x,.ob2>span.noprint{grid-column:2;justify-self:start}}
 @media print{.noprint,.tabs,.barra,button,.avviso,.top{display:none!important} body{background:#fff;color:#000}
  .card,.tab-wrap{border:none} main{max-width:none;padding:0} input,select,textarea{border:none;padding:0;appearance:none;-webkit-appearance:none;background:none;color:#000}}
 </style>
@@ -116,7 +137,7 @@ h3.gruppo{color:var(--accent);font-size:17px;text-transform:none;letter-spacing:
 <script>
 "use strict";
 const CHIAVE = "docenti-classi-v1";
-const STATI = ["da fare", "in corso", "fatto"];
+const STATI = ["da fare", "in corso", "fatto", "da ripetere"];
 const LIVELLI = { ALFAB: "Alfa basso", ALFA: "Alfa alto", A0: "Pre-A1", A1: "A1", A1P: "A1+", A2: "A2", B1: "B1", B2: "B2", C1: "C1", altro: "Altro" };
 const TURNI = ["", "mattina", "pomeriggio"];
 const selTurno = (v, attr) => `<select ${attr}>${TURNI.map(t => `<option value="${t}" ${t === (v || "") ? "selected" : ""}>${t ? (t === "mattina" ? "☀️ mattina" : "🌙 pomeriggio") : "—"}</option>`).join("")}</select>`;
@@ -318,8 +339,8 @@ function mostraClassi() {
         <strong>${h(c.nome || "Classe senza nome")}</strong>
         <span class="liv ${c.livelli.length ? "" : "vuoto"}">${h(livTesto(c))}</span>
         <span class="piccolo"> ${h(c.sede || "")} ${c.turno ? "· " + h(c.turno === "entrambi" ? "mattina e pomeriggio" : c.turno) : ""} ${c.anno ? "· " + h(c.anno) : ""}</span>
-        <div style="margin-top:10px" class="piccolo">Sillabo: ${s.f}/${s.n} obiettivi fatti</div><div class="prog"><i style="width:${s.p}%"></i></div>
-        <div class="piccolo">Programma: ${p.f}/${p.n} attività fatte</div><div class="prog"><i style="width:${p.p}%"></i></div>
+        <div style="margin-top:10px" class="piccolo">Percorso: ${s.f}/${s.n} obiettivi fatti</div><div class="prog"><i style="width:${s.p}%"></i></div>
+        <div class="piccolo">Registro: ${p.f}/${p.n} attività fatte${c.obiettivi.some(o => o.stato === "da ripetere") ? " · 🔁 " + c.obiettivi.filter(o => o.stato === "da ripetere").length + " da ripetere" : ""}</div><div class="prog"><i style="width:${p.p}%"></i></div>
       </div>`; }).join("") || '<p class="piccolo">Nessuna classe. Tocca «+ Nuova classe».</p>'}</div>`;
   el.querySelectorAll(".classe").forEach(c => { c.onclick = () => apri(c.dataset.id); c.onkeydown = e => { if (e.key === "Enter") apri(c.dataset.id); }; });
   $("#nuovaClasse").onclick = () => {
@@ -332,124 +353,305 @@ function mostraClassi() {
   $("#apriFile").onclick = () => $("#fileApri").click();
 }
 
-/* ---------- vista: una classe ---------- */
-function apri(id) { corrente = D.classi.find(c => c.id === id); vista("classe"); try { history.replaceState(null, "", "#" + id); } catch (e) {} }
+/* ---------- vista: una classe (2026-12-01: tre passi chiari — Percorso, Prepara la lezione, Registro — e il ripasso per i nuovi arrivati) ---------- */
+let filtroGruppo = "", schedaClasse = "percorso", modificaOb = false, lezData = "", lezTurno = "";
+const ICONA = { "da fare": "⚪", "in corso": "🟡", "fatto": "✅", "da ripetere": "🔁" };
+const CICLO = { "da fare": "in corso", "in corso": "fatto", "fatto": "da ripetere", "da ripetere": "da fare" };
+const giornoTxt = d => { if (!d) return "Senza data"; const x = new Date(d + "T12:00"); return x.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short", year: x.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }); };
+function apri(id) { corrente = D.classi.find(c => c.id === id); filtroGruppo = ""; vista("classe"); try { history.replaceState(null, "", "#" + id); } catch (e) {} }
+const delGruppo = (c, x) => !filtroGruppo || (x.livello || "") === filtroGruppo || !x.livello;
+function pillStato(s, attr) { return `<button class="pill" data-s="${h(s)}" ${attr} title="Tocca per cambiare: da fare → in corso → fatto → da ripetere">${ICONA[s] || "⚪"} ${h(s)}</button>`; }
+
 function mostraClasse() {
   const c = corrente; if (!c) return vista("classi");
+  if (filtroGruppo && !c.livelli.includes(filtroGruppo)) filtroGruppo = "";
+  if (!lezData) lezData = oggi();
+  if (!lezTurno) lezTurno = turnoBase(c);
   const el = $("#vClasse");
-  const s = percentuale(c.obiettivi), p = percentuale(c.programma);
-  const opzLiv = Object.entries(LIVELLI).map(([k, v]) => `<label><input type="checkbox" data-liv="${k}" ${c.livelli.includes(k) ? "checked" : ""}> ${h(v)}</label>`).join("");
-  const perLiv = c.livelli.length > 1 ? " · " + c.livelli.map(l => { const q = percentuale(c.programma.filter(p => p.livello === l)); return l + ": " + q.f + "/" + q.n; }).join(", ") : "";
+  const gruppi = c.livelli.length > 1 ? `<div class="gruppi noprint" role="group" aria-label="Gruppo">
+      <button class="g" data-g="" aria-pressed="${!filtroGruppo}">Tutta la classe</button>
+      ${c.livelli.map(l => { const q = percentuale(c.obiettivi.filter(o => o.livello === l)); return `<button class="g" data-g="${l}" aria-pressed="${filtroGruppo === l}">${h(nomeLiv(l))} <small>${q.f}/${q.n}</small></button>`; }).join("")}</div>` : "";
+  const ob = c.obiettivi.filter(o => delGruppo(c, o)), s = percentuale(ob);
   el.innerHTML = `
-  <div class="barra noprint"><button id="indietro">← Tutte le classi</button>
-    <button id="xls">⬇️ Excel</button><button id="doc">⬇️ Word</button><button id="stampa">🖨️ Stampa</button>
-    <button id="salvaOra" class="primo">💾 Salva</button><button id="claude">🤖 Chiedi aiuto a Claude</button><button id="elimina" style="margin-left:auto">🗑️ Elimina classe</button></div>
-  <h2 style="margin-top:6px">${h(c.nome)} <span class="liv ${c.livelli.length ? "" : "vuoto"}">${h(livTesto(c))}</span></h2>
-  <p class="piccolo">Sillabo: ${s.f}/${s.n} fatti (${s.p}%) · Programma: ${p.f}/${p.n} fatte (${p.p}%)${h(perLiv)}</p>
-
-  <div class="card">
+  <div class="barra noprint"><button id="indietro">← Le classi</button>
+    <span style="margin-left:auto"></span>
+    <button id="xls" title="Scarica in Excel">⬇️ Excel</button><button id="doc" title="Scarica in Word">⬇️ Word</button><button id="stampa">🖨️</button><button id="claude">🤖 Aiuto</button></div>
+  <h2 style="margin:4px 0 2px">${h(c.nome)} <span class="liv ${c.livelli.length ? "" : "vuoto"}">${h(livTesto(c))}</span></h2>
+  <p class="piccolo" style="margin:0 0 6px">${[c.sede, c.turno === "entrambi" ? "mattina e pomeriggio" : c.turno, c.orario, c.anno].filter(Boolean).map(h).join(" · ")}
+    <button class="mini noprint" id="datiBtn">⚙️ Dati della classe e livelli</button></p>
+  <div class="card nascosto" id="dati">
     <div class="campi">
       <div><label>Nome della classe</label><input data-c="nome" value="${h(c.nome)}"></div>
       <div><label>Sede</label><input data-c="sede" value="${h(c.sede)}" placeholder="es. Bari"></div>
       <div><label>Anno / periodo</label><input data-c="anno" value="${h(c.anno)}" placeholder="es. 2026/2027"></div>
       <div><label>Docenti</label><input data-c="docenti" value="${h(c.docenti)}"></div>
-      <div><label>Turno (l'assetto della classe cambia)</label><select data-c="turno">${[["", "—"], ["mattina", "☀️ Mattina"], ["pomeriggio", "🌙 Pomeriggio"], ["entrambi", "☀️🌙 Mattina e pomeriggio"]].map(([k, v]) => `<option value="${k}" ${(c.turno || "") === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div><label>Turno</label><select data-c="turno">${[["", "—"], ["mattina", "☀️ Mattina"], ["pomeriggio", "🌙 Pomeriggio"], ["entrambi", "☀️🌙 Mattina e pomeriggio"]].map(([k, v]) => `<option value="${k}" ${(c.turno || "") === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div><label>Giorni e orario</label><input data-c="orario" value="${h(c.orario)}" placeholder="es. lun e mer 9-11"></div>
     </div>
-    <div style="margin-top:10px"><label>Livelli presenti nella classe (classe mista: scegline più di uno, ogni livello ha il suo sillabo e il suo gruppo nel programma)</label><div class="livs" id="livs">${opzLiv}</div></div>
+    <div style="margin-top:10px"><label>Livelli presenti (classe mista: scegline più di uno; ogni livello ha il suo sillabo)</label><div class="livs">${Object.entries(LIVELLI).map(([k, v]) => `<label><input type="checkbox" data-liv="${k}" ${c.livelli.includes(k) ? "checked" : ""}> ${h(v)}</label>`).join("")}</div></div>
     <div style="margin-top:10px"><label>Note sulla classe (niente dati personali degli studenti)</label><textarea data-c="note">${h(c.note)}</textarea></div>
+    <div class="barra"><button id="elimina">🗑️ Elimina la classe</button></div>
   </div>
-
-  <h2>📋 Sillabo</h2>
-  <p class="piccolo noprint">Gli obiettivi della classe, divisi per livello. Puoi cambiarli, toglierli o aggiungerne. Sotto ogni obiettivo ci sono le attività del sito che lo coprono.</p>
-  <div class="barra noprint">
-    ${c.livelli.filter(l => SIL(l)).map(l => `<button data-carica="${l}">${c.obiettivi.some(o => o.livello === l) ? "↺ Rimetti il sillabo " : "📥 Carica il sillabo "}${l}</button>`).join("")}
-    <button id="nuovoOb">+ Obiettivo</button>
-  </div>
-  <p class="piccolo">${c.livelli.filter(l => SIL(l)).map(l => `<b>${h(nomeLiv(l))}</b>: ${h(SIL(l).fonte || "")}${SIL(l).ore ? " · " + h(SIL(l).ore) : ""}`).join("<br>")}</p>
-  <div class="card" id="sillabo">${sillaboHtml(c)}</div>
-
-  <h2>🗓️ Programma</h2>
-  <p class="piccolo noprint">L'ordine delle lezioni: data, attività, stato. Quando segni «fatto» tutte le attività di un obiettivo, anche l'obiettivo diventa «fatto».</p>
-  <div class="barra noprint">
-    ${c.livelli.length > 1 ? `<select id="filtroGruppo" style="width:auto"><option value="">Mostra: tutti i gruppi</option>${c.livelli.map(l => `<option value="${l}" ${filtroGruppo === l ? "selected" : ""}>Solo gruppo ${h(nomeLiv(l))}</option>`).join("")}</select>` : ""}
-    <button class="primo" id="proponi">✨ Proponi il programma dal sillabo</button>
-    <button id="aggiungi">+ Attività del sito</button>
-    <button id="libera">+ Attività fuori dal sito</button>
+  ${gruppi}
+  <div class="passi noprint" role="tablist">
+    <button class="passo" data-sk="percorso" aria-selected="${schedaClasse === "percorso"}"><b>1</b> 🗺️ Percorso<small>cosa abbiamo fatto · ${s.p}%</small></button>
+    <button class="passo" data-sk="lezione" aria-selected="${schedaClasse === "lezione"}"><b>2</b> ✏️ Prepara la lezione<small>cosa facciamo oggi</small></button>
+    <button class="passo" data-sk="registro" aria-selected="${schedaClasse === "registro"}"><b>3</b> 📒 Registro<small>lezioni fatte e da fare</small></button>
   </div>
   <div id="cerca" class="cerca-box nascosto noprint"></div>
-  <div class="tab-wrap"><table id="prog">${programmaHtml(c)}</table></div>`;
+  <div id="scheda">${schedaClasse === "lezione" ? lezioneHtml(c) : schedaClasse === "registro" ? registroHtml(c) : percorsoHtml(c)}</div>`;
 
-  // dati della classe
-  el.querySelectorAll("[data-c]").forEach(inp => inp.onchange = () => {
-    c[inp.dataset.c] = inp.value; salva();
-    if (inp.dataset.c === "nome") el.querySelector("h2").firstChild.textContent = c.nome + " ";
-  });
+  el.querySelectorAll("[data-c]").forEach(inp => inp.onchange = () => { c[inp.dataset.c] = inp.value; salva(); if (inp.dataset.c === "nome") el.querySelector("h2").firstChild.textContent = c.nome + " "; });
+  $("#datiBtn").onclick = () => $("#dati").classList.toggle("nascosto");
+  if (!c.livelli.length) $("#dati").classList.remove("nascosto");
   $("#indietro").onclick = () => vista("classi");
   $("#xls").onclick = () => esportaExcel([c], c.nome);
   $("#doc").onclick = () => esportaWord([c], c.nome);
   $("#stampa").onclick = () => window.print();
   $("#claude").onclick = () => chiediClaude(c);
-  $("#salvaOra").onclick = async () => { salva(); if (!ONLINE) { avviso("💾 Salvato su questo dispositivo"); return; } avviso((await inviaOnline()) ? "☁️ Classe salvata online: la trovi da ogni dispositivo" : "⚠️ Non salvata online: riprovo tra poco"); };
   $("#elimina").onclick = () => { if (confirm("Eliminare la classe «" + c.nome + "»?")) { D.classi = D.classi.filter(x => x !== c); corrente = null; salvaLocale(); segnaSporca("_x_" + c.id); vista("classi"); } };
   el.querySelectorAll("[data-liv]").forEach(cb => cb.onchange = () => {
     const l = cb.dataset.liv;
     c.livelli = Object.keys(LIVELLI).filter(k => k === l ? cb.checked : c.livelli.includes(k));
     if (cb.checked && SIL(l) && !c.obiettivi.some(o => o.livello === l)) caricaSillabo(c, l);
-    salva(); mostraClasse();
+    salva(); mostraClasse(); $("#dati").classList.remove("nascosto");
   });
-  el.querySelectorAll("[data-carica]").forEach(b => b.onclick = () => {
+  el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { filtroGruppo = b.dataset.g; mostraClasse(); });
+  el.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => { schedaClasse = b.dataset.sk; mostraClasse(); });
+  if (schedaClasse === "lezione") legaLezione(c); else if (schedaClasse === "registro") legaRegistro(c); else legaPercorso(c);
+}
+
+/* --- 1. Percorso: il sillabo come lista di obiettivi da spuntare --- */
+function percorsoHtml(c) {
+  if (!c.obiettivi.length) return `<div class="card"><p>${c.livelli.length ? "Per questi livelli non c'è un sillabo di base. Aggiungi gli obiettivi con «+ Obiettivo»." : "<b>Primo passo:</b> apri «⚙️ Dati della classe e livelli» e scegli i livelli della classe. Il sillabo di ogni livello si carica da solo."}</p>
+    <button id="nuovoOb">+ Obiettivo</button></div>`;
+  const ob = c.obiettivi.filter(o => delGruppo(c, o)), s = percentuale(ob);
+  const conta = st => ob.filter(o => o.stato === st).length;
+  const livs = [...new Set(ob.map(o => o.livello || ""))];
+  return `<div class="card">
+    <div class="riass"><div class="prog grande"><i style="width:${s.p}%"></i></div>
+      <span>✅ ${conta("fatto")} fatti</span><span>🟡 ${conta("in corso")} in corso</span><span>🔁 ${conta("da ripetere")} da ripetere</span><span>⚪ ${conta("da fare")} da fare</span></div>
+    <p class="piccolo noprint" style="margin:6px 0 0">Tocca lo stato di un obiettivo per cambiarlo. Con <b>+ lezione</b> le sue attività vanno nella prossima lezione.</p>
+    <div class="barra noprint">
+      <button class="primo" id="ripasso">🔁 Nuovi arrivati o ripasso</button>
+      <button id="modOb" aria-pressed="${modificaOb}">✏️ ${modificaOb ? "Fine modifiche" : "Modifica obiettivi"}</button>
+      ${modificaOb ? `<button id="nuovoOb">+ Obiettivo</button>${c.livelli.filter(l => SIL(l) && (!filtroGruppo || l === filtroGruppo)).map(l => `<button data-carica="${l}">↺ Sillabo di base ${h(nomeLiv(l))}</button>`).join("")}` : ""}
+    </div>
+    <div id="ripassoBox" class="nascosto"></div>
+  </div>
+  <div class="card" id="sillabo" style="margin-top:12px">${livs.map(l => (livs.length > 1 ? `<h3 class="gruppo">${h(nomeLiv(l))}</h3>` : "") + percorsoLiv(c, ob.filter(o => (o.livello || "") === l))).join("")}</div>
+  <p class="piccolo">${c.livelli.filter(l => SIL(l) && (!filtroGruppo || l === filtroGruppo)).map(l => `Fonte ${h(nomeLiv(l))}: ${h(SIL(l).fonte || "")}${SIL(l).ore ? " · " + h(SIL(l).ore) : ""}`).join("<br>")}</p>`;
+}
+function percorsoLiv(c, lista) {
+  const aree = [...new Set(lista.map(o => o.area))];
+  return aree.map(a => `<h3>${h(a)}</h3>` + lista.filter(o => o.area === a).map(o => `
+    <div class="ob2" data-o="${h(o.id)}">
+      ${pillStato(o.stato, 'data-f="stato"')}
+      <div>${modificaOb ? `<input class="testo" data-f="testo" value="${h(o.testo)}">` : `<span class="obt">${h(o.testo)}</span>`}
+        <div class="chips">${o.attivita.map(x => `<a class="chip" href="${h(link(x))}" target="_blank" title="${h(fonteBreve(x))}">${h(titolo(x))}</a>`).join("")}</div>
+        ${modificaOb ? `<div class="chips noprint"><button class="mini" data-f="att">+ attività</button>
+          <select data-f="area" style="width:auto;font-size:12px;padding:1px 4px">${[...new Set([...AREE, o.area])].map(x => `<option ${x === o.area ? "selected" : ""}>${h(x)}</option>`).join("")}</select>
+          ${c.livelli.length > 1 ? `<select data-f="livello" style="width:auto;font-size:12px;padding:1px 4px"><option value="">tutti i livelli</option>${c.livelli.map(l => `<option value="${l}" ${l === o.livello ? "selected" : ""}>${h(nomeLiv(l))}</option>`).join("")}</select>` : ""}
+          <button class="mini" data-f="via">🗑️ Togli</button></div><div class="cerca-box nascosto" id="co${h(o.id)}"></div>` : ""}
+      </div>
+      <button class="mini noprint" data-f="inlez" title="Metti le attività di questo obiettivo nella prossima lezione">+ lezione</button>
+    </div>`).join("")).join("");
+}
+function legaPercorso(c) {
+  if ($("#nuovoOb")) $("#nuovoOb").onclick = () => { modificaOb = true; c.obiettivi.push({ id: nuovoId(), livello: filtroGruppo || (c.livelli.length === 1 ? c.livelli[0] : ""), area: "Altro", testo: "Nuovo obiettivo", attivita: [], stato: "da fare" }); salva(); mostraClasse(); };
+  if ($("#modOb")) $("#modOb").onclick = () => { modificaOb = !modificaOb; mostraClasse(); };
+  if ($("#ripasso")) $("#ripasso").onclick = () => apriRipasso(c);
+  document.querySelectorAll("[data-carica]").forEach(b => b.onclick = () => {
     const l = b.dataset.carica;
-    if (c.obiettivi.some(o => o.livello === l) && !confirm("Rimettere il sillabo di base " + l + "? Gli obiettivi " + l + " che hai cambiato si perdono (il programma resta).")) return;
+    if (!confirm("Rimettere il sillabo di base " + nomeLiv(l) + "? Gli obiettivi di questo livello tornano come all'inizio (il registro resta).")) return;
     caricaSillabo(c, l); mostraClasse();
   });
-  if ($("#filtroGruppo")) $("#filtroGruppo").onchange = e => { filtroGruppo = e.target.value; mostraClasse(); };
-  $("#nuovoOb").onclick = () => { c.obiettivi.push({ id: nuovoId(), livello: c.livelli.length === 1 ? c.livelli[0] : "", area: "Altro", testo: "Nuovo obiettivo", attivita: [], stato: "da fare" }); salva(); mostraClasse(); };
-  $("#proponi").onclick = () => proponi(c);
-  $("#aggiungi").onclick = () => apriCerca(c);
-  $("#libera").onclick = () => { c.programma.push({ id: nuovoId(), href: "", titolo: "Attività (es. libro pag. 12, uscita al mercato)", stato: "da fare", turno: turnoBase(c), livello: filtroGruppo, data: "", obiettivo: "", note: "" }); salva(); mostraClasse(); };
-  legaSillabo(c); legaProgramma(c);
+  document.querySelectorAll("#sillabo .ob2").forEach(r => {
+    const o = c.obiettivi.find(x => x.id === r.dataset.o); const q = s => r.querySelector(`[data-f="${s}"]`);
+    q("stato").onclick = () => { o.stato = CICLO[o.stato] || "da fare"; salva(); mostraClasse(); };
+    q("inlez").onclick = () => { const n = inLezione(c, o); salva(); avviso(n ? "➕ " + n + " attività nella lezione del " + giornoTxt(lezData) : "Sono già nella lezione"); };
+    if (q("testo")) q("testo").onchange = e => { o.testo = e.target.value; salva(); };
+    if (q("area")) q("area").onchange = e => { o.area = e.target.value; salva(); mostraClasse(); };
+    if (q("livello")) q("livello").onchange = e => { o.livello = e.target.value; salva(); mostraClasse(); };
+    if (q("via")) q("via").onclick = () => { if (confirm("Togliere l'obiettivo «" + o.testo + "»?")) { c.obiettivi = c.obiettivi.filter(x => x !== o); salva(); mostraClasse(); } };
+    if (q("att")) q("att").onclick = () => cercaAttivita("#co" + o.id, (href, b) => { if (!o.attivita.includes(href)) o.attivita.push(href); salva(); b.textContent = "✓"; b.disabled = true; });
+  });
 }
-let filtroGruppo = "";
+
+/* --- nuovi arrivati o ripasso --- */
+function apriRipasso(c) {
+  const box = $("#ripassoBox"); box.classList.remove("nascosto");
+  const fatti = c.obiettivi.filter(o => delGruppo(c, o) && (o.stato === "fatto" || o.stato === "in corso"));
+  if (!fatti.length) { box.innerHTML = `<p class="piccolo">Non ci sono ancora obiettivi fatti${filtroGruppo ? " per questo gruppo" : ""}: non c'è niente da ripetere.</p>`; return; }
+  box.innerHTML = `<div class="cerca-box">
+    <p style="margin:0 0 6px"><b>Sono arrivati nuovi studenti, o serve ripetere?</b> Scegli gli obiettivi già fatti da riprendere.</p>
+    <div class="barra" style="margin:4px 0"><button class="mini" id="rpTutti">Seleziona tutti</button><button class="mini" id="rpNessuno">Nessuno</button></div>
+    <div class="risultati" style="max-height:260px">${fatti.map(o => `<label class="rp"><input type="checkbox" value="${h(o.id)}" checked> ${ICONA[o.stato]} ${c.livelli.length > 1 && o.livello ? `<span class="liv">${h(o.livello)}</span> ` : ""}${h(o.testo)}</label>`).join("")}</div>
+    <div class="barra">
+      <button class="primo" id="rpLez">🔁 Ripeti in classe</button>
+      <button id="rpCasa">📲 Percorso a casa per i nuovi</button>
+      <button id="rpChiudi">Chiudi</button></div>
+    <p class="piccolo" style="margin:0"><b>Ripeti in classe</b>: gli obiettivi diventano «🔁 da ripetere» e le loro attività vanno nella lezione del ${h(giornoTxt(lezData))}. Quello che avevate già fatto resta nel registro.<br>
+    <b>Percorso a casa</b>: crea un messaggio con i link alle attività, da mandare ai nuovi studenti su WhatsApp per recuperare da soli.</p></div>`;
+  const scelti = () => [...box.querySelectorAll("input:checked")].map(i => c.obiettivi.find(o => o.id === i.value)).filter(Boolean);
+  $("#rpTutti").onclick = () => box.querySelectorAll("input").forEach(i => i.checked = true);
+  $("#rpNessuno").onclick = () => box.querySelectorAll("input").forEach(i => i.checked = false);
+  $("#rpChiudi").onclick = () => box.classList.add("nascosto");
+  $("#rpLez").onclick = () => {
+    const l = scelti(); if (!l.length) return avviso("Scegli almeno un obiettivo");
+    let n = 0; l.forEach(o => { o.stato = "da ripetere"; n += inLezione(c, o, true); });
+    salva(); schedaClasse = "lezione"; mostraClasse(); avviso("🔁 " + l.length + " obiettivi da ripetere · " + n + " attività nella lezione");
+  };
+  $("#rpCasa").onclick = () => {
+    const l = scelti(); if (!l.length) return avviso("Scegli almeno un obiettivo");
+    const att = [...new Set(l.flatMap(o => o.attivita))].filter(x => !/^https?:/.test(x) || true);
+    const testo = "Ciao! Benvenuto/a nel corso di italiano 🇮🇹\nPer recuperare le lezioni, fai queste attività sul telefono:\n\n" +
+      att.map((x, i) => (i + 1) + ". " + titolo(x) + "\n" + (/^https?:/.test(x) ? x : "https://italianol2sai.github.io/" + x)).join("\n\n") + "\n\nBuon lavoro! 💪";
+    condividiTesto(testo, "Percorso di recupero");
+  };
+}
+function condividiTesto(testo, titoloT) {
+  if (navigator.share) { navigator.share({ title: titoloT, text: testo }).catch(() => {}); return; }
+  const box = $("#cerca"); box.classList.remove("nascosto");
+  box.innerHTML = `<p class="piccolo">Copia il messaggio, oppure mandalo direttamente:</p><textarea style="min-height:180px">${h(testo)}</textarea>
+    <div class="barra"><a class="btn primo" style="background:#25d366;border-color:#25d366;color:#fff" target="_blank" href="https://wa.me/?text=${encodeURIComponent(testo)}">💬 Invia con WhatsApp</a>
+    <button id="copiaT">📋 Copia</button><button onclick="this.closest('.cerca-box').classList.add('nascosto')">Chiudi</button></div>`;
+  $("#copiaT").onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(testo).then(() => avviso("📋 Copiato")); };
+  box.scrollIntoView({ block: "nearest" });
+}
+
+/* --- 2. Prepara la lezione --- */
+function inLezione(c, o, ripeti) {
+  let n = 0;
+  const gia = p => p.data === lezData && p.obiettivo === o.id;
+  const lista = o.attivita.length ? o.attivita : [""];
+  lista.forEach(x => {
+    if (c.programma.some(p => gia(p) && p.href === x)) return;
+    // se c'è già la stessa attività ancora da programmare (senza data), la si usa invece di farne una copia
+    const libera = !ripeti && c.programma.find(p => !p.data && p.obiettivo === o.id && p.href === x && p.stato !== "fatto");
+    if (libera) { libera.data = lezData; libera.turno = lezTurno; n++; return; }
+    c.programma.push({ id: nuovoId(), href: x, titolo: x ? titolo(x) : o.testo, stato: "da fare", turno: lezTurno, livello: o.livello || "", data: lezData, obiettivo: o.id, note: ripeti ? "ripasso" : "" }); n++;
+  });
+  return n;
+}
+function prossimi(c) {
+  // obiettivi da proporre: prima quelli da ripetere, poi in corso, poi i primi da fare (nell'ordine del sillabo)
+  const ob = c.obiettivi.filter(o => delGruppo(c, o));
+  const r = ob.filter(o => o.stato === "da ripetere"), i = ob.filter(o => o.stato === "in corso"), f = ob.filter(o => o.stato === "da fare");
+  const perLiv = {}; const prima = f.filter(o => { const k = o.livello || ""; perLiv[k] = (perLiv[k] || 0) + 1; return perLiv[k] <= 3; });
+  return [...r, ...i, ...prima].slice(0, 12);
+}
+function lezioneHtml(c) {
+  const righe = c.programma.filter(p => p.data === lezData && delGruppo(c, p));
+  const sug = prossimi(c);
+  return `<div class="card">
+    <div class="campi" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">
+      <div><label>Data della lezione</label><input type="date" id="lezData" value="${h(lezData)}"></div>
+      <div><label>Turno</label>${selTurno(lezTurno, 'id="lezTurno"')}</div>
+    </div>
+    <h3 style="margin-top:14px">📌 In questa lezione ${righe.length ? "(" + righe.length + ")" : ""}</h3>
+    ${righe.length ? righe.map(p => rigaLezione(c, p)).join("") : `<p class="piccolo">Ancora vuota. Aggiungi le attività dai suggerimenti qui sotto, oppure cerca.</p>`}
+    <div class="barra noprint">
+      <button id="cercaAtt">🔎 Cerca un'attività del sito</button>
+      <button id="libera">+ Attività fuori dal sito (libro, uscita…)</button>
+      ${righe.length ? `<button class="primo" id="tuttoFatto">✅ Lezione fatta</button><button id="condLez">📲 Manda i link agli studenti</button>` : ""}
+    </div>
+  </div>
+  <div class="card noprint" style="margin-top:12px">
+    <h3 style="margin-top:0">💡 Suggeriti dal percorso${filtroGruppo ? " · " + h(nomeLiv(filtroGruppo)) : ""}</h3>
+    ${sug.length ? sug.map(o => `<div class="ob2" data-o="${h(o.id)}"><span class="pill" data-s="${h(o.stato)}">${ICONA[o.stato]} ${h(o.stato)}</span>
+      <div><span class="obt">${c.livelli.length > 1 && o.livello ? `<span class="liv">${h(o.livello)}</span> ` : ""}${h(o.testo)}</span>
+        <div class="chips">${o.attivita.map(x => `<a class="chip" href="${h(link(x))}" target="_blank">${h(titolo(x))}</a>`).join("") || '<span class="piccolo">nessuna attività del sito</span>'}</div></div>
+      <button class="mini" data-f="inlez">+ lezione</button></div>`).join("") : `<p class="piccolo">Il percorso è completo: tutti gli obiettivi sono fatti. 🎉 Per ripetere usa «🔁 Nuovi arrivati o ripasso» nel Percorso.</p>`}
+  </div>`;
+}
+function rigaLezione(c, p) {
+  const o = c.obiettivi.find(x => x.id === p.obiettivo);
+  return `<div class="ob2" data-p="${h(p.id)}">${pillStato(p.stato, 'data-f="stato"')}
+    <div>${p.href ? `<a class="obt" href="${h(link(p.href))}" target="_blank">${h(titolo(p.href) || p.titolo)}</a>` : `<input class="testo" data-f="titolo" value="${h(p.titolo)}">`}
+      <span class="fonte">${c.livelli.length > 1 && p.livello ? h(nomeLiv(p.livello)) + " · " : ""}${o ? h(o.testo) : ""}${p.href ? " · " + h(fonteBreve(p.href)) : ""}</span>
+      <input class="nota" data-f="note" value="${h(p.note)}" placeholder="note: com'è andata…"></div>
+    <button class="x noprint" data-f="via" title="Togli dalla lezione">✕</button></div>`;
+}
+function legaRighe(c, sel) {
+  document.querySelectorAll(sel + " [data-p]").forEach(r => {
+    const p = c.programma.find(x => x.id === r.dataset.p); const q = s => r.querySelector(`[data-f="${s}"]`);
+    if (q("stato")) q("stato").onclick = () => { p.stato = CICLO[p.stato] || "da fare"; if (p.stato === "da ripetere") p.stato = "da fare"; if (p.stato === "fatto" && !p.data) p.data = oggi(); aggiornaObiettivo(c, p.obiettivo); salva(); mostraClasse(); };
+    if (q("note")) q("note").onchange = e => { p.note = e.target.value; salva(); };
+    if (q("titolo")) q("titolo").onchange = e => { p.titolo = e.target.value; salva(); };
+    if (q("data")) q("data").onchange = e => { p.data = e.target.value; salva(); mostraClasse(); };
+    if (q("via")) q("via").onclick = () => {
+      if (schedaClasse === "lezione" && p.stato !== "fatto" && p.href) { p.data = ""; } else c.programma = c.programma.filter(x => x !== p);
+      salva(); mostraClasse(); };
+    if (q("inlez")) q("inlez").onclick = () => { p.data = lezData; p.turno = lezTurno; salva(); mostraClasse(); avviso("➕ Nella lezione del " + giornoTxt(lezData)); };
+    if (q("su")) q("su").onclick = () => sposta(c, p, -1);
+    if (q("giu")) q("giu").onclick = () => sposta(c, p, 1);
+  });
+}
+function sposta(c, p, d) {
+  const l = c.programma.filter(x => !x.data && delGruppo(c, x)); const i = l.indexOf(p), j = i + d; if (j < 0 || j >= l.length) return;
+  const a = c.programma.indexOf(p), b = c.programma.indexOf(l[j]); c.programma[a] = l[j]; c.programma[b] = p; salva(); mostraClasse();
+}
+function legaLezione(c) {
+  $("#lezData").onchange = e => { lezData = e.target.value || oggi(); mostraClasse(); };
+  $("#lezTurno").onchange = e => { lezTurno = e.target.value; c.programma.filter(p => p.data === lezData).forEach(p => p.turno = lezTurno); salva(); };
+  legaRighe(c, "#scheda");
+  document.querySelectorAll("#scheda .ob2[data-o]").forEach(r => {
+    const o = c.obiettivi.find(x => x.id === r.dataset.o);
+    r.querySelector('[data-f="inlez"]').onclick = () => { const n = inLezione(c, o, o.stato === "da ripetere"); salva(); mostraClasse(); avviso(n ? "➕ " + n + " attività nella lezione" : "Sono già nella lezione"); };
+  });
+  $("#cercaAtt").onclick = () => cercaAttivita("#cerca", (href, b) => {
+    const o = c.obiettivi.find(o => o.attivita.includes(href) && delGruppo(c, o));
+    const lc = CATMAP[href] && CATMAP[href].livello;
+    const lg = o ? o.livello || "" : (filtroGruppo || (c.livelli.find(l => lc && lc.includes(l)) || ""));
+    c.programma.push({ id: nuovoId(), href, titolo: titolo(href), stato: "da fare", turno: lezTurno, livello: lg, data: lezData, obiettivo: o ? o.id : "", note: "" });
+    salva(); b.textContent = "✓ Aggiunta"; b.disabled = true; const s = document.getElementById("scheda"); s.innerHTML = lezioneHtml(c); legaLezione(c);
+  });
+  $("#libera").onclick = () => { c.programma.push({ id: nuovoId(), href: "", titolo: "", stato: "da fare", turno: lezTurno, livello: filtroGruppo, data: lezData, obiettivo: "", note: "" }); salva(); mostraClasse();
+    const i = document.querySelectorAll('#scheda [data-f="titolo"]'); if (i.length) { const x = i[i.length - 1]; x.placeholder = "es. libro pag. 12, uscita al mercato"; x.focus(); } };
+  if ($("#tuttoFatto")) $("#tuttoFatto").onclick = () => { c.programma.filter(p => p.data === lezData && delGruppo(c, p)).forEach(p => { p.stato = "fatto"; aggiornaObiettivo(c, p.obiettivo); }); salva(); mostraClasse(); avviso("✅ Lezione segnata come fatta"); };
+  if ($("#condLez")) $("#condLez").onclick = () => {
+    const l = c.programma.filter(p => p.data === lezData && delGruppo(c, p) && p.href);
+    condividiTesto("Le attività di oggi (" + giornoTxt(lezData) + ") 🇮🇹\n\n" + l.map((p, i) => (i + 1) + ". " + titolo(p.href) + "\n" + (/^https?:/.test(p.href) ? p.href : "https://italianol2sai.github.io/" + p.href)).join("\n\n"), "Attività di oggi");
+  };
+}
+
+/* --- 3. Registro: le lezioni per data, e le attività ancora da programmare --- */
+function registroHtml(c) {
+  const righe = c.programma.filter(p => delGruppo(c, p));
+  const date = [...new Set(righe.filter(p => p.data).map(p => p.data))].sort().reverse();
+  const senza = righe.filter(p => !p.data);
+  return `<div class="barra noprint">
+      <button class="primo" id="proponi">✨ Metti in coda tutto il sillabo</button>
+      <span class="piccolo" style="align-self:center">${date.length} lezioni · ${percentuale(righe).f}/${righe.length} attività fatte</span></div>
+    ${date.map(d => { const l = righe.filter(p => p.data === d); const t = [...new Set(l.map(p => p.turno).filter(Boolean))];
+      return `<div class="card lez"><h3 style="margin:0 0 4px"><button class="mini" data-vai="${h(d)}" title="Apri in «Prepara la lezione»">✏️</button> ${h(giornoTxt(d))}${t.length ? " · " + t.map(x => x === "mattina" ? "☀️ mattina" : "🌙 pomeriggio").join(", ") : ""}
+        <span class="piccolo">${l.filter(p => p.stato === "fatto").length}/${l.length} fatte</span></h3>${l.map(p => rigaLezione(c, p)).join("")}</div>`; }).join("") || '<p class="piccolo">Nessuna lezione con la data. Le lezioni si preparano in «✏️ Prepara la lezione».</p>'}
+    <div class="card" style="margin-top:12px"><h3 style="margin-top:0">🗂️ In coda, ancora da programmare (${senza.length})</h3>
+      <p class="piccolo noprint">L'ordine proposto per le prossime lezioni. Con <b>→ lezione</b> un'attività va nella lezione del ${h(giornoTxt(lezData))}.</p>
+      ${senza.slice(0, verTutti ? 9999 : 25).map(p => { const o = c.obiettivi.find(x => x.id === p.obiettivo);
+        return `<div class="ob2 coda" data-p="${h(p.id)}"><span class="pill" data-s="${h(p.stato)}">${ICONA[p.stato] || "⚪"}</span>
+          <div>${p.href ? `<a class="obt" href="${h(link(p.href))}" target="_blank">${h(titolo(p.href) || p.titolo)}</a>` : `<input class="testo" data-f="titolo" value="${h(p.titolo)}">`}
+          <span class="fonte">${c.livelli.length > 1 && p.livello ? h(nomeLiv(p.livello)) + " · " : ""}${o ? h(o.testo) : ""}</span></div>
+          <span class="noprint" style="white-space:nowrap"><button class="mini" data-f="inlez">→ lezione</button><button class="mini" data-f="su" title="Su">↑</button><button class="mini" data-f="giu" title="Giù">↓</button><button class="x" data-f="via" title="Togli">✕</button></span></div>`; }).join("") || '<p class="piccolo">Niente in coda.</p>'}
+      ${senza.length > 25 && !verTutti ? `<button id="verTutti">Mostra tutte (${senza.length})</button>` : ""}
+    </div>`;
+}
+let verTutti = false;
+function legaRegistro(c) {
+  legaRighe(c, "#scheda");
+  $("#proponi").onclick = () => proponi(c);
+  if ($("#verTutti")) $("#verTutti").onclick = () => { verTutti = true; mostraClasse(); };
+  document.querySelectorAll("[data-vai]").forEach(b => b.onclick = () => { lezData = b.dataset.vai; schedaClasse = "lezione"; mostraClasse(); });
+}
+
 function caricaSillabo(c, l) {
   const S = SIL(l); if (!S) return;
-  const nuovi = S.obiettivi.map(([area, testo, att]) => ({ id: nuovoId(), livello: l, area, testo, attivita: att.slice(), stato: "da fare" }));
-  const i = c.obiettivi.findIndex(o => o.livello === l);
+  const nuovi = S.obiettivi.map(([area, testo, att]) => ({ id: nuovoId(), livello: l, area, testo, attivita: att.slice(), _base: att.slice(), stato: "da fare" }));
   c.obiettivi = c.obiettivi.filter(o => o.livello !== l);
-  // in ordine di livello
   const ordine = Object.keys(LIVELLI); let pos = c.obiettivi.findIndex(o => ordine.indexOf(o.livello) > ordine.indexOf(l));
   if (pos < 0) pos = c.obiettivi.length; c.obiettivi.splice(pos, 0, ...nuovi);
   salva(); avviso("Sillabo " + S.nome + ": " + nuovi.length + " obiettivi");
-}
-function selStato(v, attr) { return `<select class="stato" data-s="${h(v)}" ${attr}>${STATI.map(s => `<option ${s === v ? "selected" : ""}>${s}</option>`).join("")}</select>`; }
-function sillaboHtml(c) {
-  if (!c.obiettivi.length) return `<p class="piccolo">${c.livelli.length ? "Per questi livelli non c'è un sillabo di base: aggiungi gli obiettivi con «+ Obiettivo», oppure chiedi a Claude di proporlo." : "Scegli i livelli della classe qui sopra: il sillabo di ogni livello si carica da solo."}</p>`;
-  const livs = [...new Set(c.obiettivi.map(o => o.livello || ""))];
-  return livs.map(l => (livs.length > 1 || l ? `<h3 class="gruppo">${h(nomeLiv(l))}</h3>` : "") + sillaboLiv(c, c.obiettivi.filter(o => (o.livello || "") === l))).join("");
-}
-function sillaboLiv(c, lista) {
-  const aree = [...new Set(lista.map(o => o.area))];
-  return aree.map(a => `<h3>${h(a)}</h3>` + lista.filter(o => o.area === a).map(o => `
-    <div class="ob" data-o="${h(o.id)}">
-      ${selStato(o.stato, 'data-f="stato"')}
-      <div><input class="testo" data-f="testo" value="${h(o.testo)}">
-        <div class="chips">${o.attivita.map(x => `<a class="chip" href="${h(link(x))}" target="_blank" title="${h(fonteBreve(x))}">${h(titolo(x))}</a>`).join("")}
-        <button class="mini noprint" data-f="inprog" title="Mette le attività di questo obiettivo nel programma">→ nel programma</button>
-        <select class="noprint" data-f="area" style="width:auto;font-size:12px;padding:1px 4px">${AREE.map(x => `<option ${x === o.area ? "selected" : ""}>${x}</option>`).join("")}</select>
-        ${c.livelli.length > 1 ? `<select class="noprint" data-f="livello" style="width:auto;font-size:12px;padding:1px 4px"><option value="">tutti i livelli</option>${c.livelli.map(l => `<option ${l === o.livello ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div></div>
-      <button class="x noprint" data-f="via" title="Togli l'obiettivo">✕</button>
-    </div>`).join("")).join("");
-}
-function legaSillabo(c) {
-  document.querySelectorAll("#sillabo .ob").forEach(r => {
-    const o = c.obiettivi.find(x => x.id === r.dataset.o);
-    r.querySelector('[data-f="stato"]').onchange = e => { o.stato = e.target.value; e.target.dataset.s = o.stato; salva(); };
-    r.querySelector('[data-f="testo"]').onchange = e => { o.testo = e.target.value; salva(); };
-    r.querySelector('[data-f="area"]').onchange = e => { o.area = e.target.value; salva(); mostraClasse(); };
-    const sl = r.querySelector('[data-f="livello"]'); if (sl) sl.onchange = e => { o.livello = e.target.value; salva(); mostraClasse(); };
-    r.querySelector('[data-f="via"]').onclick = () => { c.obiettivi = c.obiettivi.filter(x => x !== o); salva(); mostraClasse(); };
-    r.querySelector('[data-f="inprog"]').onclick = () => { const n = aggiungiObiettivo(c, o); salva(); mostraClasse(); avviso(n ? "Aggiunte " + n + " attività al programma" : "Sono già tutte nel programma"); };
-  });
 }
 function aggiungiObiettivo(c, o) {
   let n = 0;
@@ -459,70 +661,50 @@ function aggiungiObiettivo(c, o) {
 }
 function turnoBase(c) { return c.turno === "mattina" || c.turno === "pomeriggio" ? c.turno : ""; }
 function proponi(c) {
-  if (!c.obiettivi.length) { avviso("Prima carica il sillabo (scegli il livello)"); return; }
-  let n = 0; c.obiettivi.filter(o => o.stato !== "fatto" && (!filtroGruppo || o.livello === filtroGruppo)).forEach(o => n += aggiungiObiettivo(c, o));
+  if (!c.obiettivi.length) { avviso("Prima scegli i livelli della classe (⚙️ Dati della classe)"); return; }
+  let n = 0; c.obiettivi.filter(o => o.stato !== "fatto" && delGruppo(c, o)).forEach(o => n += aggiungiObiettivo(c, o));
   salva(); mostraClasse();
-  avviso(n ? "✨ Aggiunte " + n + " attività, nell'ordine del sillabo. Puoi spostarle con ↑ ↓" : "Il programma ha già tutte le attività del sillabo");
-}
-function programmaHtml(c) {
-  if (!c.programma.length) return `<tr><td class="piccolo" style="padding:14px">Il programma è vuoto. Tocca «✨ Proponi il programma dal sillabo» oppure aggiungi le attività una per una.</td></tr>`;
-  const gr = c.livelli.length > 1;
-  const opzOb = o => `<option value="">—</option>` + c.obiettivi.map(x => `<option value="${h(x.id)}" ${x.id === o ? "selected" : ""}>${h((gr && x.livello ? x.livello + " · " : "") + x.testo)}</option>`).join("");
-  return `<thead><tr><th>#</th><th>Data</th><th>Turno</th>${gr ? "<th>Gruppo</th>" : ""}<th>Attività</th><th>Obiettivo del sillabo</th><th>Stato</th><th>Note</th><th class="noprint"></th></tr></thead><tbody>` +
-    c.programma.map((p, i) => (filtroGruppo && p.livello !== filtroGruppo) ? "" : `<tr data-p="${h(p.id)}">
-      <td class="n">${i + 1}</td>
-      <td style="min-width:130px"><input type="date" data-f="data" value="${h(p.data)}"></td>
-      <td style="min-width:120px">${selTurno(p.turno, 'data-f="turno"')}</td>
-      ${gr ? `<td style="min-width:90px"><select data-f="livello"><option value="">tutti</option>${c.livelli.map(l => `<option ${l === p.livello ? "selected" : ""}>${l}</option>`).join("")}</select></td>` : ""}
-      <td class="att" style="min-width:200px">${p.href ? `<a href="${h(link(p.href))}" target="_blank">${h(titolo(p.href) || p.titolo)}</a>` : `<input data-f="titolo" value="${h(p.titolo)}">`}
-        <span class="fonte">${h(p.href ? fonteBreve(p.href) : "Fuori dal sito")}${p.href && CATMAP[p.href] && CATMAP[p.href].livello ? " · " + h(CATMAP[p.href].livello) : ""}</span></td>
-      <td style="min-width:170px"><select data-f="obiettivo">${opzOb(p.obiettivo)}</select></td>
-      <td style="min-width:110px">${selStato(p.stato, 'data-f="stato"')}</td>
-      <td style="min-width:150px"><input data-f="note" value="${h(p.note)}" placeholder="com'è andata…"></td>
-      <td class="noprint" style="white-space:nowrap"><button class="mini" data-f="su" title="Su">↑</button><button class="mini" data-f="giu" title="Giù">↓</button><button class="x" data-f="via" title="Togli">✕</button></td>
-    </tr>`).join("") + "</tbody>";
-}
-function legaProgramma(c) {
-  document.querySelectorAll("#prog tr[data-p]").forEach(r => {
-    const p = c.programma.find(x => x.id === r.dataset.p);
-    r.querySelectorAll("input[data-f],select[data-f]").forEach(inp => inp.onchange = () => {
-      p[inp.dataset.f] = inp.value; if (inp.dataset.f === "stato") { inp.dataset.s = p.stato; if (p.stato === "fatto" && !p.data) p.data = oggi(); aggiornaObiettivo(c, p.obiettivo); }
-      salva(); if (inp.dataset.f === "stato") mostraClasse();
-    });
-    const sposta = d => { const i = c.programma.indexOf(p), j = i + d; if (j < 0 || j >= c.programma.length) return; c.programma.splice(i, 1); c.programma.splice(j, 0, p); salva(); mostraClasse(); };
-    r.querySelector('[data-f="su"]').onclick = () => sposta(-1);
-    r.querySelector('[data-f="giu"]').onclick = () => sposta(1);
-    r.querySelector('[data-f="via"]').onclick = () => { c.programma = c.programma.filter(x => x !== p); salva(); mostraClasse(); };
-  });
+  avviso(n ? "✨ In coda " + n + " attività, nell'ordine del sillabo" : "Tutte le attività del sillabo sono già nel registro");
 }
 function aggiornaObiettivo(c, oid) {
   const o = c.obiettivi.find(x => x.id === oid); if (!o) return;
   const l = c.programma.filter(p => p.obiettivo === oid); if (!l.length) return;
-  o.stato = l.every(p => p.stato === "fatto") ? "fatto" : (l.some(p => p.stato !== "da fare") ? "in corso" : o.stato === "fatto" ? "in corso" : o.stato);
+  if (l.every(p => p.stato === "fatto")) { o.stato = "fatto"; return; }
+  if (o.stato === "da ripetere") return;
+  o.stato = l.some(p => p.stato !== "da fare") ? "in corso" : (o.stato === "fatto" ? "in corso" : o.stato);
 }
-function apriCerca(c) {
-  cercaAttivita("#cerca", (href, b) => {
-      const o = c.obiettivi.find(o => o.attivita.includes(href));
-      const lc = CATMAP[href] && CATMAP[href].livello, lg = o ? o.livello || "" : (filtroGruppo || (c.livelli.find(l => lc && lc.includes(l)) || ""));
-      c.programma.push({ id: nuovoId(), href, titolo: titolo(href), stato: "da fare", turno: turnoBase(c), livello: lg, data: "", obiettivo: o ? o.id : "", note: "" });
-      salva(); b.textContent = "✓ Aggiunta"; b.disabled = true;
-      document.querySelector("#prog").innerHTML = programmaHtml(c); legaProgramma(c);
-  });
+
+/* ---------- ricerca tollerante: senza accenti, parole simili, singolare/plurale ---------- */
+const SINONIMI = { dottore: "medico salute ospedale corpo", medico: "dottore salute", soldi: "euro prezzo spesa banca", lavoro: "lavorare mestiere colloquio curriculum", casa: "affitto abitare stanze", ore: "orologio orario tempo", tempo: "meteo ore", verbi: "verbo presente passato futuro", grammatica: "verbi articoli preposizioni", cibo: "mangiare cucina spesa mercato", documenti: "permesso codice fiscale questura comune", scuola: "classe corso studiare", famiglia: "figli parenti", citta: "strada autobus indicazioni", lettere: "alfabeto sillabe suoni", gioco: "giochi escape quiz", giochi: "gioco escape quiz memory" };
+const nrm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, " ");
+const radice = w => w.length > 4 ? w.replace(/[aeio]$/, "") : w;
+function trova(q, testo) {
+  const parole = nrm(q).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !["il", "lo", "la", "le", "gli", "di", "da", "in", "con", "per", "un", "una", "del", "della", "e"].includes(w));
+  if (!parole.length) return 2;
+  const hay = nrm(testo), voci = hay.split(/[^a-z0-9]+/);
+  let punti = 2;  // 2 = parole trovate così come sono, 1 = trovate tramite parole simili, 0 = niente
+  for (const w of parole) { const r = radice(w); if (hay.includes(r)) continue;
+    if ((SINONIMI[w] || SINONIMI[r] || "").split(" ").some(s => s && voci.includes(s))) { punti = 1; continue; } return 0; }
+  return punti;
 }
 function cercaAttivita(sel, aggiungi) {
   const box = $(sel); box.classList.remove("nascosto");
-  box.innerHTML = `<div style="display:flex;gap:8px"><input id="q" placeholder="Cerca un'attività: salute, passato prossimo, escape room…" autocomplete="off"><button id="chiudiCerca">Chiudi</button></div>
+  box.innerHTML = `<div style="display:flex;gap:8px"><input id="q" type="search" placeholder="Cerca: salute, passato prossimo, giochi A1…" autocomplete="off"><button id="chiudiCerca">Chiudi</button></div>
+    <div class="chips" id="qLiv" style="margin:8px 0 0"></div>
     <div class="risultati" id="ris"></div>`;
-  const q = $("#q"), ris = $("#ris");
+  const q = box.querySelector("#q"), ris = box.querySelector("#ris"); let liv = "";
+  const LV = ["A0", "A1", "A2", "B1", "B2", "C1"];
+  const chipsLiv = () => { box.querySelector("#qLiv").innerHTML = ["", ...LV].map(l => `<button class="mini" data-l="${l}" aria-pressed="${liv === l}">${l || "Tutti i livelli"}</button>`).join("");
+    box.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { liv = b.dataset.l; chipsLiv(); disegna(); }); };
   const disegna = () => {
-    const t = q.value.trim().toLowerCase();
-    const l = CAT.filter(x => !t || (x.titolo + " " + x.sezione + " " + x.desc + " " + x.livello + " " + x.href).toLowerCase().includes(t)).slice(0, 80);
+    const t = q.value.trim();
+    const l = CAT.filter(x => (!liv || (x.livello || "").includes(liv)) && trova(t, x.titolo + " " + x.sezione + " " + x.desc + " " + x.livello + " " + x.href)).slice(0, 100);
     ris.innerHTML = CAT.length ? l.map(x => `<div class="ris"><div><a href="${h(link(x.href))}" target="_blank">${h(x.titolo)}</a> ${x.livello ? `<span class="liv">${h(x.livello)}</span>` : ""}
-      <span class="fonte">${h(x.sezione)} · ${h(fonteBreve(x.href))}</span></div><button class="mini" data-h="${h(x.href)}">+ Aggiungi</button></div>`).join("") || '<p class="piccolo">Nessuna attività trovata.</p>'
+      <span class="fonte">${h(x.sezione)} · ${h(fonteBreve(x.href))}</span></div><button class="mini" data-h="${h(x.href)}">+ Aggiungi</button></div>`).join("") || '<p class="piccolo">Nessuna attività trovata. Prova con un\'altra parola.</p>'
       : '<p class="piccolo">Non riesco a leggere l\'elenco delle attività (apri la pagina dal sito, non dal file).</p>';
     ris.querySelectorAll("button[data-h]").forEach(b => b.onclick = () => aggiungi(b.dataset.h, b));
   };
-  q.oninput = disegna; disegna(); q.focus();
+  chipsLiv(); q.oninput = disegna; disegna(); q.focus();
   box.querySelector("#chiudiCerca").onclick = () => box.classList.add("nascosto");
 }
 
@@ -601,7 +783,7 @@ function mostraFonti() {
 function righeFonti() {
   const t = ($("#qf") && $("#qf").value || "").trim().toLowerCase(), tf = $("#tf") ? $("#tf").value : "";
   return CAT.map(x => { const f = fonte(x.href); return { href: x.href, titolo: x.titolo, livello: x.livello, sezione: x.sezione, tipo: tipoFonte(f[0]), t: f[0], fonte: f[1], nota: f[2] }; })
-    .filter(r => (!tf || r.t === tf) && (!t || (r.titolo + " " + r.sezione + " " + r.fonte + " " + r.livello).toLowerCase().includes(t)));
+    .filter(r => (!tf || r.t === tf) && (!t || trova(t, r.titolo + " " + r.sezione + " " + r.fonte + " " + r.livello + " " + r.href)));
 }
 
 /* ---------- esportare ---------- */
