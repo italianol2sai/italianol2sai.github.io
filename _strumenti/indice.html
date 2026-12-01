@@ -92,6 +92,8 @@
   .old { margin:28px 0 8px; text-align:center; font-size:14px; } .old a { color:var(--muted); }
   .hide { display:none !important; }
   .empty { padding:30px 10px; text-align:center; color:var(--muted); }
+  #filters.solo-cerca #lvChips, #filters.solo-cerca #tyChips, #filters.solo-cerca #count { display:none; }
+  #filters.solo-cerca input[type=search] { font-size:18px; }
 </style>
 <!-- icone -->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -114,6 +116,12 @@
 
   <div id="top"></div>
 
+  <div id="filters">
+    <input type="search" id="q" placeholder="🔎 Cerca: casa, dottore, verbi, giochi…" aria-label="Cerca">
+    <div class="chips" id="lvChips" role="group" aria-label="Livello"></div>
+    <div class="chips" id="tyChips" role="group" aria-label="Tipo di attività"></div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
   <div class="views" role="group" aria-label="Vista">
     <button data-view="schede" aria-pressed="true">🗂️ Per argomento</button>
     <button data-view="livelli" aria-pressed="false">📚 Per livello</button>
@@ -121,12 +129,6 @@
     <button data-view="tabella" aria-pressed="false">📋 Tabella</button>
   </div>
 
-  <div id="filters">
-    <input type="search" id="q" placeholder="Cerca: cucina, passato prossimo, flashcard…" aria-label="Cerca">
-    <div class="chips" id="lvChips" role="group" aria-label="Livello"></div>
-    <div class="chips" id="tyChips" role="group" aria-label="Tipo di attività"></div>
-    <div class="count" id="count" aria-live="polite"></div>
-  </div>
   <div id="out"></div>
   <p class="old"><a href="elenco.html">📂 Elenco completo (la pagina di prima, con tutte le sezioni)</a></p>
 </main>
@@ -148,10 +150,7 @@ function filtered(opts) {
       if (S.lv && !it.lv.includes(S.lv)) return false;
       if (S.ty && it.ty !== S.ty) return false;
     }
-    if (q) {
-      const hay = norm(it.t + " " + TOP[it.tp].name + " " + TYP[it.ty].name);
-      if (!q.split(/\s+/).every(w => hay.includes(w))) return false;
-    }
+    if (q && !trova(q, it.t + " " + TOP[it.tp].name + " " + TYP[it.ty].name + " " + it.lv.map(l => l + " " + LVNOME[l]).join(" ") + " " + it.h)) return false;
     return true;
   });
 }
@@ -191,9 +190,27 @@ function vLivelli(list) {
     return `<details class="lev"${open}><summary>${L || "Livello non indicato"} <span class="badge">${l.length} attività</span></summary><div class="in">${inner}</div></details>`;
   }).join("");
 }
+const SINONIMI = { dottore: "medico salute ospedale corpo farmacia", medico: "dottore salute", soldi: "euro prezzo spesa banca", lavoro: "lavorare mestiere colloquio curriculum", casa: "affitto abitare stanze", ore: "orologio orario", tempo: "meteo ore", verbi: "verbo presente passato futuro", grammatica: "verbi articoli preposizioni", cibo: "mangiare cucina spesa mercato", documenti: "permesso codice fiscale questura comune", scuola: "classe corso studiare", famiglia: "figli parenti", citta: "strada autobus indicazioni", lettere: "alfabeto sillabe suoni", gioco: "giochi escape quiz memory", giochi: "gioco escape quiz memory" };
+const radice = w => w.length > 4 ? w.replace(/[aeio]$/, "") : w;
+function trova(q, testo) {
+  const parole = norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !["il", "lo", "la", "le", "gli", "di", "da", "in", "con", "per", "un", "una", "del", "della"].includes(w));
+  if (!parole.length) return 2;
+  const hay = norm(testo), voci = hay.split(/[^a-z0-9]+/);
+  let punti = 2;  // 2 = parole trovate così come sono, 1 = trovate tramite parole simili, 0 = niente
+  for (const w of parole) { const r = radice(w); if (hay.includes(r)) continue;
+    if ((SINONIMI[w] || SINONIMI[r] || "").split(" ").some(s => s && voci.includes(s))) { punti = 1; continue; } return 0; }
+  return punti;
+}
 const LVNOME = { A0: "Primi passi", A1: "Base", A2: "Base 2", B1: "Intermedio", B2: "Intermedio 2", C1: "Avanzato", C2: "Avanzato 2" };
 function vStudenti(list) {
   // 1) scegli il livello  2) scegli l'argomento  3) le attività
+  if (S.q.trim()) {
+    const pt = i => trova(S.q, i.t + " " + TOP[i.tp].name + " " + TYP[i.ty].name);
+    const l = filtered({ ignoreFilters: true }).filter(i => i.ty !== "verifica" && (!S.stuLv || S.stuLv === "*" || i.lv.includes(S.stuLv))).sort((a, b) => pt(b) - pt(a));
+    return `<div class="stu${["A0", "A1"].includes(S.stuLv) ? "" : " minu"}"><h2>🔎 ${l.length} risultati${S.stuLv && S.stuLv !== "*" ? " · livello " + S.stuLv : ""}</h2>` + (l.slice(0, 60).map(i =>
+      `<a class="big" href="${esc(i.h)}"${i.x ? ' target="_blank" rel="noopener"' : ""}><span class="ic">${TYP[i.ty].icon}</span><span>${esc(i.t)}<small>${TOP[i.tp].icon} ${esc(TOP[i.tp].name)}${lvTxt(i) ? " · " + lvTxt(i) : ""}</small></span></a>`).join("")
+      || `<div class="empty">Non ho trovato niente. Prova con un'altra parola (es. «casa», «lavoro», «verbi»).</div>`) + `</div>`;
+  }
   if (!S.stuLv) {
     return `<div class="stu"><h2>Qual è il tuo livello?</h2>` + D.levels.map(L => {
       const n = list.filter(i => i.ty !== "verifica" && i.lv.includes(L)).length;
@@ -251,7 +268,7 @@ function chips() {
 }
 function render() {
   document.querySelectorAll(".views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === S.view));
-  document.getElementById("filters").classList.toggle("hide", S.view === "studenti");
+  document.getElementById("filters").classList.toggle("solo-cerca", S.view === "studenti");
   chips();
   const top = document.getElementById("top");
   top.innerHTML = vTop();
