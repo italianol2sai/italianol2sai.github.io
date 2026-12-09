@@ -133,6 +133,7 @@ label.rp{display:flex;gap:8px;align-items:baseline;font-size:14px;color:var(--in
 <script src="classi.enc.js"></script>
 <script src="fonti.js"></script>
 <script src="online.js"></script>
+<script src="unisci.js?v=20261209"></script>
 <script src="xlsx.mini.min.js" defer></script><!-- SheetJS 0.18.5 (Apache 2.0), per creare i file Excel -->
 <script>
 "use strict";
@@ -228,34 +229,77 @@ async function prepOnline(pw) {
 async function cifraOn(o) { const iv = crypto.getRandomValues(new Uint8Array(12)); return tob64(iv) + "." + tob64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, KON, enc(JSON.stringify(o)))); }
 async function decifraOn(t) { const [iv, c] = t.split("."); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(iv) }, KON, b64(c)))); }
 function statoOnline(t, s) { const el = $("#statoOnline"); if (el) { el.textContent = t; el.dataset.s = s || ""; } }
+/* 2026-12-09 (pezzo 1): ogni dispositivo ricorda l'ultima versione scaricata di ogni classe (BASI). Se un altro docente
+   ha salvato nel frattempo, il Foglio risponde «conflitto» e le due versioni si UNISCONO (docenti/unisci.js): non si perde niente. */
+const CHIAVE_BASI = "docenti-basi-v1";
+let BASI = {}; try { BASI = JSON.parse(localStorage.getItem(CHIAVE_BASI)) || {}; } catch (e) { BASI = {}; }
+function salvaBasi() { try { localStorage.setItem(CHIAVE_BASI, JSON.stringify(BASI)); } catch (e) {} }
+function valoreDi(id) {
+  if (id === "_sillabi") return { sillabi: D.sillabi || {}, _agg: D._sillabiAgg || "" };
+  return D.classi.find(c => c.id === id);
+}
+function impostaValore(id, v) {
+  if (id === "_sillabi") { D.sillabi = v.sillabi || {}; D._sillabiAgg = v._agg || ""; return; }
+  sistema(v); const i = D.classi.findIndex(c => c.id === id);
+  if (i < 0) D.classi.push(v); else D.classi[i] = v;
+}
 function segnaSporca(id) {
   if (!ONLINE || !KON) { statoOnline("💾 Salvato su questo dispositivo"); return; }
   sporche.add(id); statoOnline("✏️ Modifiche da salvare…"); clearTimeout(timerOn); timerOn = setTimeout(inviaOnline, 1500);
 }
+let inviando = null;
 async function inviaOnline() {
   clearTimeout(timerOn);
   if (!ONLINE || !KON || !sporche.size) return true;
+  if (inviando) { await inviando; return sporche.size ? inviaOnline() : true; }
+  inviando = invia_();
+  try { return await inviando; } finally { inviando = null; }
+}
+async function invia_() {
   const ids = [...sporche]; sporche.clear(); statoOnline("⏳ Salvo online…");
+  let unite = false; const fatti = new Set();
   try {
     for (const id of ids) {
-      let corpo;
-      if (id === "_sillabi") corpo = { id, nome: "Sillabi integrati", dati: await cifraOn({ sillabi: D.sillabi, _agg: D._sillabiAgg || "" }) };
-      else if (id.startsWith("_x_")) corpo = { id, nome: "classe eliminata", dati: await cifraOn({ _agg: new Date().toISOString() }) };
-      else { const c = D.classi.find(x => x.id === id); if (!c) continue; corpo = { id, nome: (c.nome || "") + (c.docenti ? " · " + c.docenti : ""), dati: await cifraOn(c) }; }
-      corpo.chiave = CHON;
-      const r = await fetch(ONLINE, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(corpo) });
-      const j = await r.json(); if (!j.ok) throw new Error(j.errore || "errore");
+      for (let prova = 0; ; prova++) {
+        if (prova > 4) throw new Error("troppi conflitti");
+        let corpo, snap;
+        if (id.startsWith("_x_")) corpo = { id, nome: "classe eliminata", dati: await cifraOn({ _agg: new Date().toISOString() }) };
+        else {
+          const val = valoreDi(id); if (!val) break;
+          snap = JSON.parse(JSON.stringify(val));
+          const nome = id === "_sillabi" ? "Sillabi integrati" : (snap.nome || "") + (snap.docenti ? " · " + snap.docenti : "");
+          corpo = { id, nome, dati: await cifraOn(snap), base: BASI[id] ? BASI[id].ver : "" };
+        }
+        corpo.chiave = CHON;
+        const r = await fetch(ONLINE, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(corpo) });
+        const j = await r.json();
+        if (j.ok) {
+          if (snap) BASI[id] = { ver: j.salvato || "", obj: snap };
+          if (id.startsWith("_x_")) delete BASI[id.slice(3)];
+          fatti.add(id); break;
+        }
+        if (j.errore === "conflitto") {   // un altro docente ha salvato nel frattempo: unisco e riprovo
+          const loro = await decifraOn(j.dati), mio = valoreDi(id);
+          if (mio) { impostaValore(id, unisciVersioni(BASI[id] ? BASI[id].obj : undefined, JSON.parse(JSON.stringify(mio)), loro)); unite = true; }
+          BASI[id] = { ver: j.salvato || "", obj: loro };
+          continue;
+        }
+        throw new Error(j.errore || "errore");
+      }
     }
-    statoOnline("☁️ Salvato online alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }), "ok");
+    salvaLocale(); salvaBasi(); if (unite) ridisegna();
+    statoOnline("☁️ Salvato online alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + (unite ? " · unite le modifiche di un altro docente" : ""), "ok");
     return true;
   } catch (e) {
-    console.log("salvataggio online", e); ids.forEach(i => sporche.add(i));
+    console.log("salvataggio online", e); ids.forEach(i => { if (!fatti.has(i)) sporche.add(i); });
+    salvaLocale(); salvaBasi(); if (unite) ridisegna();
     statoOnline("⚠️ Non salvato online: riprovo tra poco (i dati sono comunque su questo dispositivo)", "err");
     timerOn = setTimeout(inviaOnline, 15000); return false;
   }
 }
 async function scaricaOnline() {
-  if (!ONLINE || !KON || sporche.size) return 0;
+  if (!ONLINE || !KON) return 0;
+  if (inviando) await inviando;
   try {
     const r = await fetch(ONLINE + "?chiave=" + CHON, { cache: "no-store" }); const j = await r.json();
     if (j.errore) throw new Error(j.errore);
@@ -263,16 +307,22 @@ async function scaricaOnline() {
     for (const x of j.classi || []) {
       online.add(x.id);
       let v; try { v = await decifraOn(x.dati); } catch (e) { continue; }
-      if (x.id === "_sillabi") { if ((v._agg || "") > (D._sillabiAgg || "")) { D.sillabi = v.sillabi || {}; D._sillabiAgg = v._agg; n++; } continue; }
-      if (x.id.startsWith("_x_")) { const k = D.classi.length; D.classi = D.classi.filter(c => c.id !== x.id.slice(3)); n += k - D.classi.length; continue; }
-      const i = D.classi.findIndex(c => c.id === x.id);
-      if (i < 0) { sistema(v); D.classi.push(v); n++; }
-      else if ((v._agg || "") > (D.classi[i]._agg || "")) { sistema(v); D.classi[i] = v; n++; }
+      if (x.id.startsWith("_x_")) { const k = D.classi.length, cid = x.id.slice(3); D.classi = D.classi.filter(c => c.id !== cid); sporche.delete(cid); delete BASI[cid]; n += k - D.classi.length; continue; }
+      const b = BASI[x.id], ver = String(x.salvato || "");
+      if (b && b.ver === ver) continue;                                   // online non è cambiato
+      const loc = valoreDi(x.id);
+      if (!loc || (x.id !== "_sillabi" && !D.classi.some(c => c.id === x.id))) { impostaValore(x.id, v); n++; }
+      else if (b && ugualiVersioni(loc, b.obj)) { impostaValore(x.id, v); n++; }   // qui non è stata toccata: prendo quella online
+      else if (!ugualiVersioni(loc, v)) {                                  // cambiata qui E online: unisco
+        impostaValore(x.id, unisciVersioni(b ? b.obj : undefined, JSON.parse(JSON.stringify(loc)), v)); n++;
+      }
+      BASI[x.id] = { ver, obj: v };
     }
-    // classi di questo dispositivo che non sono ancora online: le salvo
-    D.classi.forEach(c => { if (!online.has(c.id)) sporche.add(c.id); });
-    if (Object.keys(D.sillabi || {}).length && !online.has("_sillabi")) sporche.add("_sillabi");
-    salvaLocale();
+    // da salvare: classi non ancora online o cambiate su questo dispositivo rispetto all'ultima versione online
+    D.classi.forEach(c => { const b = BASI[c.id]; if (!online.has(c.id) || !b || !ugualiVersioni(c, b.obj)) sporche.add(c.id); });
+    const sil = valoreDi("_sillabi");
+    if ((Object.keys(sil.sillabi).length && !online.has("_sillabi")) || (BASI._sillabi && !ugualiVersioni(sil, BASI._sillabi.obj))) sporche.add("_sillabi");
+    salvaLocale(); salvaBasi();
     if (sporche.size) await inviaOnline(); else statoOnline("☁️ Dati online aggiornati", "ok");
     return n;
   } catch (e) { console.log("online", e); statoOnline("⚠️ Salvataggio online non raggiungibile: i dati restano su questo dispositivo", "err"); return 0; }
@@ -676,7 +726,7 @@ function aggiornaObiettivo(c, oid) {
 
 /* ---------- ricerca tollerante: senza accenti, parole simili, singolare/plurale ---------- */
 const SINONIMI = { dottore: "medico salute ospedale corpo", medico: "dottore salute", soldi: "euro prezzo spesa banca", lavoro: "lavorare mestiere colloquio curriculum", casa: "affitto abitare stanze", ore: "orologio orario tempo", tempo: "meteo ore", verbi: "verbo presente passato futuro", grammatica: "verbi articoli preposizioni", cibo: "mangiare cucina spesa mercato", documenti: "permesso codice fiscale questura comune", scuola: "classe corso studiare", famiglia: "figli parenti", citta: "strada autobus indicazioni", lettere: "alfabeto sillabe suoni", gioco: "giochi escape quiz", giochi: "gioco escape quiz memory" };
-const nrm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, " ");
+const nrm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ");
 const radice = w => w.length > 4 ? w.replace(/[aeio]$/, "") : w;
 function trova(q, testo) {
   const parole = nrm(q).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !["il", "lo", "la", "le", "gli", "di", "da", "in", "con", "per", "un", "una", "del", "della", "e"].includes(w));
@@ -816,7 +866,7 @@ function scaricaXlsx(fogli, nome) {
     XLSX.writeFile(wb, nome + ".xlsx"); avviso("⬇️ File Excel scaricato");
   } else { // senza internet: un file .xls che Excel apre lo stesso
     const corpo = fogli.map(([n, r]) => `<h2>${h(n)}</h2>` + tabellaHtml(r[0], r.slice(1))).join("");
-    scarica(new Blob(["﻿<html><head><meta charset='utf-8'></head><body>" + corpo + "</body></html>"], { type: "application/vnd.ms-excel" }), nome + ".xls");
+    scarica(new Blob(["\uFEFF<html><head><meta charset='utf-8'></head><body>" + corpo + "</body></html>"], { type: "application/vnd.ms-excel" }), nome + ".xls");
   }
 }
 function tabellaHtml(intest, righe) {
@@ -831,7 +881,7 @@ function esportaWord(classi, nome) {
   scaricaDoc(nome, corpo, nome);
 }
 function scaricaDoc(titoloDoc, corpo, nome) {
-  const doc = `﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${h(titoloDoc)}</title>
+  const doc = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${h(titoloDoc)}</title>
     <style>body{font-family:Calibri,Arial;font-size:11pt} h1{font-size:18pt;color:#0f766e} h2{font-size:14pt;margin-top:18pt}</style></head><body>${corpo}</body></html>`;
   scarica(new Blob([doc], { type: "application/msword" }), nome + ".doc"); avviso("⬇️ File Word scaricato");
 }
@@ -886,7 +936,13 @@ caricaCatalogo().then(() => { if (!$("#vClasse").classList.contains("nascosto"))
 }
 $("#fChiave").onsubmit = async e => { e.preventDefault(); $("#errChiave").textContent = "Controllo…";
   if (!await entra($("#pw").value, $("#ricorda").checked)) $("#errChiave").textContent = "❌ Password sbagliata"; };
-$("#esci").onclick = e => { e.preventDefault(); try { localStorage.removeItem("docenti-pw"); localStorage.removeItem(CHIAVE); } catch (x) {} location.reload(); };
+/* «Esci» (2026-12-09): prima salva online; se qualcosa non è salvato, avvisa invece di cancellare in silenzio */
+$("#esci").onclick = async e => { e.preventDefault();
+  let rischio = "";
+  if (ONLINE && KON) { statoOnline("⏳ Salvo online prima di uscire…"); await inviaOnline(); if (sporche.size) rischio = "Alcune modifiche NON sono salvate online (manca la connessione?): sono solo su questo dispositivo."; }
+  else if (D && D.classi.length) rischio = "Le classi sono salvate SOLO su questo dispositivo. Prima di uscire usa «💾 Salva file».";
+  if (rischio && !confirm("⚠️ " + rischio + "\n\nSe esci adesso, da qui le perdi. Uscire lo stesso?")) { if (sporche.size) inviaOnline(); return; }
+  try { localStorage.removeItem("docenti-pw"); localStorage.removeItem(CHIAVE); localStorage.removeItem(CHIAVE_BASI); } catch (x) {} location.reload(); };
 (async () => { let pw = null; try { pw = localStorage.getItem("docenti-pw"); } catch (e) {} if (pw && await entra(pw, false)) return; $("#pw").focus(); })();
 </script>
 </body>
