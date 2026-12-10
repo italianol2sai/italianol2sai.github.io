@@ -89,6 +89,7 @@ button.passo[aria-selected=true] b{background:var(--accent);color:var(--accent-i
 .ob2 input.testo{font-weight:600;padding:4px 6px}
 .ob2 input.nota{margin-top:4px;font-size:13px;padding:3px 8px;border-style:dashed}
 .pill{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;border:1px solid var(--line);background:var(--soft);display:inline-block}
+select.pill{width:auto;-webkit-appearance:none;appearance:none;cursor:pointer;color:var(--ink);padding:5px 12px;font-size:14px;min-height:34px}
 .pill[data-s="fatto"]{border-color:var(--done)} .pill[data-s="in corso"]{border-color:var(--doing)} .pill[data-s="da ripetere"]{border-color:#7c3aed}
 .riass{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px} .riass .prog{flex:1 1 100%}
 .prog.grande{height:12px}
@@ -411,7 +412,9 @@ const CICLO = { "da fare": "in corso", "in corso": "fatto", "fatto": "da ripeter
 const giornoTxt = d => { if (!d) return "Senza data"; const x = new Date(d + "T12:00"); return x.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short", year: x.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }); };
 function apri(id) { corrente = D.classi.find(c => c.id === id); filtroGruppo = ""; vista("classe"); try { history.replaceState(null, "", "#" + id); } catch (e) {} }
 const delGruppo = (c, x) => !filtroGruppo || (x.livello || "") === filtroGruppo || !x.livello;
-function pillStato(s, attr) { return `<button class="pill" data-s="${h(s)}" ${attr} title="Tocca per cambiare: da fare → in corso → fatto → da ripetere">${ICONA[s] || "⚪"} ${h(s)}</button>`; }
+/* 2026-12-10, Erila: «non posso cambiare se fatto o da fare dal cellulare» → lo stato è un menu a scelta (sul telefono si apre l'elenco), non più un pulsante da toccare più volte */
+const STATI_ATT = ["da fare", "in corso", "fatto"];
+function pillStato(s, attr, opz) { s = s || "da fare"; return `<select class="pill" data-s="${h(s)}" ${attr} aria-label="Stato" title="Scegli lo stato">${(opz || STATI).concat((opz || STATI).includes(s) ? [] : [s]).map(x => `<option value="${h(x)}" ${x === s ? "selected" : ""}>${ICONA[x] || "⚪"} ${h(x)}</option>`).join("")}</select>`; }
 
 function mostraClasse() {
   const c = corrente; if (!c) return vista("classi");
@@ -482,7 +485,7 @@ function percorsoHtml(c) {
   return `<div class="card">
     <div class="riass"><div class="prog grande"><i style="width:${s.p}%"></i></div>
       <span>✅ ${conta("fatto")} fatti</span><span>🟡 ${conta("in corso")} in corso</span><span>🔁 ${conta("da ripetere")} da ripetere</span><span>⚪ ${conta("da fare")} da fare</span></div>
-    <p class="piccolo noprint" style="margin:6px 0 0">Tocca lo stato di un obiettivo per cambiarlo. Con <b>+ lezione</b> le sue attività vanno nella prossima lezione.</p>
+    <p class="piccolo noprint" style="margin:6px 0 0">Tocca lo stato di un obiettivo e scegli: da fare, in corso, fatto, da ripetere. Con <b>+ lezione</b> le sue attività vanno nella prossima lezione.</p>
     <div class="barra noprint">
       <button class="primo" id="ripasso">🔁 Nuovi arrivati o ripasso</button>
       <button id="modOb" aria-pressed="${modificaOb}">✏️ ${modificaOb ? "Fine modifiche" : "Modifica obiettivi"}</button>
@@ -519,7 +522,7 @@ function legaPercorso(c) {
   });
   document.querySelectorAll("#sillabo .ob2").forEach(r => {
     const o = c.obiettivi.find(x => x.id === r.dataset.o); const q = s => r.querySelector(`[data-f="${s}"]`);
-    q("stato").onclick = () => { o.stato = CICLO[o.stato] || "da fare"; salva(); mostraClasse(); };
+    q("stato").onchange = e => { o.stato = e.target.value; salva(); mostraClasse(); };
     q("inlez").onclick = () => { const n = inLezione(c, o); salva(); avviso(n ? "➕ " + n + " attività nella lezione del " + giornoTxt(lezData) : "Sono già nella lezione"); };
     if (q("testo")) q("testo").onchange = e => { o.testo = e.target.value; salva(); };
     if (q("area")) q("area").onchange = e => { o.area = e.target.value; salva(); mostraClasse(); };
@@ -646,7 +649,7 @@ function lezioneHtml(c) {
   </div>
   <div class="card noprint" style="margin-top:12px">
     <h3 style="margin-top:0">💡 Suggeriti dal percorso${filtroGruppo ? " · " + h(nomeLiv(filtroGruppo)) : ""}</h3>
-    ${sug.length ? sug.map(o => `<div class="ob2" data-o="${h(o.id)}"><span class="pill" data-s="${h(o.stato)}">${ICONA[o.stato]} ${h(o.stato)}</span>
+    ${sug.length ? sug.map(o => `<div class="ob2" data-o="${h(o.id)}">${pillStato(o.stato, 'data-f="stato"')}
       <div><span class="obt">${c.livelli.length > 1 && o.livello ? `<span class="liv">${h(o.livello)}</span> ` : ""}${h(o.testo)}</span>
         <div class="chips">${o.attivita.map(x => `<a class="chip" href="${h(link(x))}" target="_blank">${h(titolo(x))}</a>`).join("") || '<span class="piccolo">nessuna attività del sito</span>'}</div></div>
       <button class="mini" data-f="inlez">+ lezione</button></div>`).join("") : `<p class="piccolo">Il percorso è completo: tutti gli obiettivi sono fatti. 🎉 Per ripetere usa «🔁 Nuovi arrivati o ripasso» nel Percorso.</p>`}
@@ -654,7 +657,7 @@ function lezioneHtml(c) {
 }
 function rigaLezione(c, p) {
   const o = c.obiettivi.find(x => x.id === p.obiettivo);
-  return `<div class="ob2" data-p="${h(p.id)}">${pillStato(p.stato, 'data-f="stato"')}
+  return `<div class="ob2" data-p="${h(p.id)}">${pillStato(p.stato, 'data-f="stato"', STATI_ATT)}
     <div>${p.href ? `<a class="obt" href="${h(link(p.href))}" target="_blank">${h(titolo(p.href) || p.titolo)}</a>` : `<input class="testo" data-f="titolo" value="${h(p.titolo)}">`}
       <span class="fonte">${c.livelli.length > 1 && p.livello ? h(nomeLiv(p.livello)) + " · " : ""}${o ? h(o.testo) : ""}${p.href ? " · " + h(fonteBreve(p.href)) : ""}</span>
       <input class="nota" data-f="note" value="${h(p.note)}" placeholder="note: com'è andata…"></div>
@@ -663,7 +666,7 @@ function rigaLezione(c, p) {
 function legaRighe(c, sel) {
   document.querySelectorAll(sel + " [data-p]").forEach(r => {
     const p = c.programma.find(x => x.id === r.dataset.p); const q = s => r.querySelector(`[data-f="${s}"]`);
-    if (q("stato")) q("stato").onclick = () => { p.stato = CICLO[p.stato] || "da fare"; if (p.stato === "da ripetere") p.stato = "da fare"; if (p.stato === "fatto" && !p.data) p.data = oggi(); aggiornaObiettivo(c, p.obiettivo); salva(); mostraClasse(); };
+    if (q("stato")) q("stato").onchange = e => { p.stato = e.target.value; if (p.stato === "fatto" && !p.data) p.data = oggi(); aggiornaObiettivo(c, p.obiettivo); salva(); mostraClasse(); };
     if (q("note")) q("note").onchange = e => { p.note = e.target.value; salva(); };
     if (q("titolo")) q("titolo").onchange = e => { p.titolo = e.target.value; salva(); };
     if (q("data")) q("data").onchange = e => { p.data = e.target.value; salva(); mostraClasse(); };
@@ -686,6 +689,7 @@ function legaLezione(c) {
   document.querySelectorAll("#scheda .ob2[data-o]").forEach(r => {
     const o = c.obiettivi.find(x => x.id === r.dataset.o);
     r.querySelector('[data-f="inlez"]').onclick = () => { const n = inLezione(c, o, o.stato === "da ripetere"); salva(); mostraClasse(); avviso(n ? "➕ " + n + " attività nella lezione" : "Sono già nella lezione"); };
+    r.querySelector('[data-f="stato"]').onchange = e => { o.stato = e.target.value; salva(); mostraClasse(); };
   });
   $("#cercaAtt").onclick = () => cercaAttivita("#cerca", (href, b) => {
     const o = c.obiettivi.find(o => o.attivita.includes(href) && delGruppo(c, o));
@@ -722,7 +726,7 @@ function registroHtml(c) {
     <div class="card" style="margin-top:12px"><h3 style="margin-top:0">🗂️ In coda, ancora da programmare (${senza.length})</h3>
       <p class="piccolo noprint">L'ordine proposto per le prossime lezioni. Con <b>→ lezione</b> un'attività va nella lezione del ${h(giornoTxt(lezData))}.</p>
       ${senza.slice(0, verTutti ? 9999 : 25).map(p => { const o = c.obiettivi.find(x => x.id === p.obiettivo);
-        return `<div class="ob2 coda" data-p="${h(p.id)}"><span class="pill" data-s="${h(p.stato)}">${ICONA[p.stato] || "⚪"}</span>
+        return `<div class="ob2 coda" data-p="${h(p.id)}">${pillStato(p.stato, 'data-f="stato"', STATI_ATT)}
           <div>${p.href ? `<a class="obt" href="${h(link(p.href))}" target="_blank">${h(titolo(p.href) || p.titolo)}</a>` : `<input class="testo" data-f="titolo" value="${h(p.titolo)}">`}
           <span class="fonte">${c.livelli.length > 1 && p.livello ? h(nomeLiv(p.livello)) + " · " : ""}${o ? h(o.testo) : ""}</span></div>
           <span class="noprint" style="white-space:nowrap"><button class="mini" data-f="inlez">→ lezione</button><button class="mini" data-f="su" title="Su">↑</button><button class="mini" data-f="giu" title="Giù">↓</button><button class="x" data-f="via" title="Togli">✕</button></span></div>`; }).join("") || '<p class="piccolo">Niente in coda.</p>'}
