@@ -66,6 +66,7 @@ td.n{color:var(--muted);width:28px} td.att a{font-weight:600}
 .cerca-box{border:1px solid var(--ink);border-radius:12px;padding:10px;background:var(--card);margin:10px 0}
 .risultati{max-height:320px;overflow:auto;margin-top:8px}
 .ris{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 4px;border-top:1px solid var(--line);font-size:14px}
+button.wa,a.wa{background:#25d366;border-color:#25d366;color:#fff;font-weight:600} button.wa.mini{font-weight:600}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 .nascosto{display:none!important}
@@ -540,6 +541,7 @@ function apriRipasso(c) {
     <div class="barra">
       <button class="primo" id="rpLez">🔁 Ripeti in classe</button>
       <button id="rpCasa">📲 Percorso a casa per i nuovi</button>
+      <button class="wa" id="rpWa">💬 Invia con WhatsApp</button>
       <button id="rpChiudi">Chiudi</button></div>
     <p class="piccolo" style="margin:0"><b>Ripeti in classe</b>: gli obiettivi diventano «🔁 da ripetere» e le loro attività vanno nella lezione del ${h(giornoTxt(lezData))}. Quello che avevate già fatto resta nel registro.<br>
     <b>Percorso a casa</b>: crea un messaggio con i link alle attività, da mandare ai nuovi studenti su WhatsApp per recuperare da soli.</p></div>`;
@@ -552,6 +554,10 @@ function apriRipasso(c) {
     let n = 0; l.forEach(o => { o.stato = "da ripetere"; n += inLezione(c, o, true); });
     salva(); schedaClasse = "lezione"; mostraClasse(); avviso("🔁 " + l.length + " obiettivi da ripetere · " + n + " attività nella lezione");
   };
+  $("#rpWa").onclick = () => {
+    const l = scelti(); if (!l.length) return avviso("Scegli almeno un obiettivo");
+    inviaWhatsApp(messaggioAttivita([...new Set(l.flatMap(o => o.attivita))], "Ciao! Benvenuto/a nel corso di italiano 🇮🇹\nPer recuperare le lezioni, fai queste attività sul telefono:"));
+  };
   $("#rpCasa").onclick = () => {
     const l = scelti(); if (!l.length) return avviso("Scegli almeno un obiettivo");
     const att = [...new Set(l.flatMap(o => o.attivita))].filter(x => !/^https?:/.test(x) || true);
@@ -560,6 +566,36 @@ function apriRipasso(c) {
     condividiTesto(testo, "Percorso di recupero");
   };
 }
+/* 2026-12-10, Erila: pulsante per mandare ESERCIZI E TEORIA direttamente su WhatsApp.
+   Per ogni esercizio o gioco si aggiunge prima la teoria dello stesso argomento (la pagina principale della cartella), se c'è. */
+const URL_SITO = "https://italianol2sai.github.io/";
+function conTeoria(hrefs) {
+  const out = [];
+  hrefs.filter(Boolean).forEach(x => {
+    if (!/^https?:/.test(x) && !x.endsWith("/")) {
+      const cart = x.slice(0, x.lastIndexOf("/") + 1);
+      if (cart && CATMAP[cart] && !out.includes(cart)) out.push(cart);   // la teoria prima degli esercizi
+    }
+    if (!out.includes(x)) out.push(x);
+  });
+  return out;
+}
+function iconaAtt(x) {
+  if (/^https?:/.test(x)) return "🌐";
+  if (x.endsWith("/") || /\/index\.html$/.test(x)) return "📖 Teoria:";
+  if (/esercizi/.test(x)) return "✏️ Esercizi:";
+  if (/giochi|gioco|quiz/.test(x)) return "🎲 Giochi:";
+  if (/escape|missione/.test(x)) return "🔐 Escape room:";
+  if (/verifica/.test(x)) return "📝 Verifica:";
+  return "▶️";
+}
+function messaggioAttivita(hrefs, intro) {
+  const l = conTeoria(hrefs);
+  const etichetta = x => { const ic = iconaAtt(x), t = titolo(x), parola = (ic.split(" ")[1] || "").replace(":", "");
+    return parola && t.toLowerCase().startsWith(parola.toLowerCase()) ? ic.split(" ")[0] + " " + t : ic + " " + t; };   // niente «Esercizi: Esercizi…»
+  return intro + "\n\n" + l.map((x, i) => (i + 1) + ". " + etichetta(x) + "\n" + (/^https?:/.test(x) ? x : URL_SITO + x)).join("\n\n") + "\n\nBuon lavoro! 💪";
+}
+function inviaWhatsApp(testo) { window.open("https://wa.me/?text=" + encodeURIComponent(testo), "_blank"); }
 function condividiTesto(testo, titoloT) {
   if (navigator.share) { navigator.share({ title: titoloT, text: testo }).catch(() => {}); return; }
   const box = $("#cerca"); box.classList.remove("nascosto");
@@ -600,11 +636,12 @@ function lezioneHtml(c) {
       <div><label>Turno</label>${selTurno(lezTurno, 'id="lezTurno"')}</div>
     </div>
     <h3 style="margin-top:14px">📌 In questa lezione ${righe.length ? "(" + righe.length + ")" : ""}</h3>
+    <div class="barra noprint" style="margin-top:0"><button class="wa" id="waLez">💬 Invia con WhatsApp</button></div>
     ${righe.length ? righe.map(p => rigaLezione(c, p)).join("") : `<p class="piccolo">Ancora vuota. Aggiungi le attività dai suggerimenti qui sotto, oppure cerca.</p>`}
     <div class="barra noprint">
       <button id="cercaAtt">🔎 Cerca un'attività del sito</button>
       <button id="libera">+ Attività fuori dal sito (libro, uscita…)</button>
-      ${righe.length ? `<button class="primo" id="tuttoFatto">✅ Lezione fatta</button><button id="condLez">📲 Manda i link agli studenti</button>` : ""}
+      ${righe.length ? `<button class="primo" id="tuttoFatto">✅ Lezione fatta</button><button id="condLez">📲 Altri modi per mandarli</button>` : ""}
     </div>
   </div>
   <div class="card noprint" style="margin-top:12px">
@@ -660,6 +697,11 @@ function legaLezione(c) {
   $("#libera").onclick = () => { c.programma.push({ id: nuovoId(), href: "", titolo: "", stato: "da fare", turno: lezTurno, livello: filtroGruppo, data: lezData, obiettivo: "", note: "" }); salva(); mostraClasse();
     const i = document.querySelectorAll('#scheda [data-f="titolo"]'); if (i.length) { const x = i[i.length - 1]; x.placeholder = "es. libro pag. 12, uscita al mercato"; x.focus(); } };
   if ($("#tuttoFatto")) $("#tuttoFatto").onclick = () => { c.programma.filter(p => p.data === lezData && delGruppo(c, p)).forEach(p => { p.stato = "fatto"; aggiornaObiettivo(c, p.obiettivo); }); salva(); mostraClasse(); avviso("✅ Lezione segnata come fatta"); };
+  if ($("#waLez")) $("#waLez").onclick = () => {
+    const l = c.programma.filter(p => p.data === lezData && delGruppo(c, p) && p.href).map(p => p.href);
+    if (!l.length) return avviso("Prima metti nella lezione le attività da mandare (dai suggerimenti qui sotto o con 🔎 Cerca)");
+    inviaWhatsApp(messaggioAttivita(l, "Le attività di italiano del " + giornoTxt(lezData) + " 🇮🇹"));
+  };
   if ($("#condLez")) $("#condLez").onclick = () => {
     const l = c.programma.filter(p => p.data === lezData && delGruppo(c, p) && p.href);
     condividiTesto("Le attività di oggi (" + giornoTxt(lezData) + ") 🇮🇹\n\n" + l.map((p, i) => (i + 1) + ". " + titolo(p.href) + "\n" + (/^https?:/.test(p.href) ? p.href : "https://italianol2sai.github.io/" + p.href)).join("\n\n"), "Attività di oggi");
@@ -750,9 +792,10 @@ function cercaAttivita(sel, aggiungi) {
     const t = q.value.trim();
     const l = CAT.filter(x => (!liv || (x.livello || "").includes(liv)) && trova(t, x.titolo + " " + x.sezione + " " + x.desc + " " + x.livello + " " + x.href)).slice(0, 100);
     ris.innerHTML = CAT.length ? l.map(x => `<div class="ris"><div><a href="${h(link(x.href))}" target="_blank">${h(x.titolo)}</a> ${x.livello ? `<span class="liv">${h(x.livello)}</span>` : ""}
-      <span class="fonte">${h(x.sezione)} · ${h(fonteBreve(x.href))}</span></div><button class="mini" data-h="${h(x.href)}">+ Aggiungi</button></div>`).join("") || '<p class="piccolo">Nessuna attività trovata. Prova con un\'altra parola.</p>'
+      <span class="fonte">${h(x.sezione)} · ${h(fonteBreve(x.href))}</span></div><span style="white-space:nowrap"><button class="mini wa" data-wa="${h(x.href)}" title="Manda su WhatsApp (con la teoria)">💬</button> <button class="mini" data-h="${h(x.href)}">+ Aggiungi</button></span></div>`).join("") || '<p class="piccolo">Nessuna attività trovata. Prova con un\'altra parola.</p>'
       : '<p class="piccolo">Non riesco a leggere l\'elenco delle attività (apri la pagina dal sito, non dal file).</p>';
     ris.querySelectorAll("button[data-h]").forEach(b => b.onclick = () => aggiungi(b.dataset.h, b));
+    ris.querySelectorAll("button[data-wa]").forEach(b => b.onclick = () => inviaWhatsApp(messaggioAttivita([b.dataset.wa], "Un'attività di italiano per te 🇮🇹")));
   };
   chipsLiv(); q.oninput = disegna; disegna(); q.focus();
   box.querySelector("#chiudiCerca").onclick = () => box.classList.add("nascosto");
