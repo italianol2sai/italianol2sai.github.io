@@ -360,7 +360,10 @@ async function caricaCatalogo() {
       CAT.push(it); CATMAP[href] = it;
     });
   } catch (e) { console.log("catalogo non disponibile", e); }
+  // 2026-12-14: le parole che stanno DENTRO le pagine (carte dei giochi, sezioni), fatte da _strumenti/indice.py
+  try { const r = await fetch("../cerca.json", { cache: "no-cache" }); if (r.ok) CERCA = await r.json(); } catch (e) {}
 }
+let CERCA = {};
 function titolo(href) { return (CATMAP[href] && CATMAP[href].titolo) || href; }
 function link(href) { return /^https?:/.test(href) ? href : "../" + href; }
 function fonte(href) {
@@ -771,7 +774,7 @@ function aggiornaObiettivo(c, oid) {
 }
 
 /* ---------- ricerca tollerante: senza accenti, parole simili, singolare/plurale ---------- */
-const SINONIMI = { dottore: "medico salute ospedale corpo", medico: "dottore salute", soldi: "euro prezzo spesa banca", lavoro: "lavorare mestiere colloquio curriculum", casa: "affitto abitare stanze", ore: "orologio orario tempo", tempo: "meteo ore", verbi: "verbo presente passato futuro", grammatica: "verbi articoli preposizioni", cibo: "mangiare cucina spesa mercato", documenti: "permesso codice fiscale questura comune", scuola: "classe corso studiare", famiglia: "figli parenti", citta: "strada autobus indicazioni", lettere: "alfabeto sillabe suoni", gioco: "giochi escape quiz", giochi: "gioco escape quiz memory" };
+const SINONIMI = { dottore: "medico salute ospedale corpo", medico: "dottore salute", soldi: "euro prezzo spesa banca", lavoro: "lavorare mestiere colloquio curriculum", casa: "affitto abitare stanze", ore: "orologio orario tempo", tempo: "meteo ore", verbi: "verbo presente passato futuro", grammatica: "verbi articoli preposizioni", cibo: "mangiare cucina spesa mercato frutta verdura pane pasta carne pesce colazione pranzo cena tavola ristorante supermercato alimenti cibi bar", mangiare: "cibo cucina pranzo cena colazione", spesa: "supermercato mercato negozi prezzo cibo", frutta: "verdura mercato spesa", documenti: "permesso codice fiscale questura comune", scuola: "classe corso studiare", famiglia: "figli parenti", citta: "strada autobus indicazioni", lettere: "alfabeto sillabe suoni", gioco: "giochi escape quiz", giochi: "gioco escape quiz memory" };
 const nrm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ");
 const radice = w => w.length > 4 ? w.replace(/[aeio]$/, "") : w;
 function trova(q, testo) {
@@ -794,9 +797,18 @@ function cercaAttivita(sel, aggiungi) {
     box.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { liv = b.dataset.l; chipsLiv(); disegna(); }); };
   const disegna = () => {
     const t = q.value.trim();
-    const l = CAT.filter(x => (!liv || (x.livello || "").includes(liv)) && trova(t, x.titolo + " " + x.sezione + " " + x.desc + " " + x.livello + " " + x.href)).slice(0, 100);
+    // prima le attività con le parole nel titolo, poi quelle che le hanno solo dentro la pagina
+    const pt = x => { const a = trova(t, x.titolo + " " + x.sezione + " " + x.desc + " " + x.livello + " " + x.href); return a ? a + 2 : trova(t, ((CERCA[x.href] || {}).k) || ""); };
+    const l = CAT.map(x => [x, (!liv || (x.livello || "").includes(liv)) ? pt(x) : 0]).filter(([, p]) => p).sort((a, b) => b[1] - a[1]).map(([x]) => x).slice(0, 100);
+    const parti = x => {   // «trovato dentro»: le carte o le sezioni che c'entrano, con il link diretto
+      const sv = (CERCA[x.href] || {}).s; if (!t || !sv) return "";
+      const tit = nrm(x.titolo), ws = nrm(t).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !tit.includes(radice(w)));
+      const sim = ws.flatMap(w => [radice(w), ...((SINONIMI[w] || SINONIMI[radice(w)] || "").split(" ").filter(Boolean))]);
+      const ok = sv.filter(([lab]) => sim.some(w => nrm(lab).includes(w))).slice(0, 6);
+      return ok.length ? `<div class="piccolo" style="margin-top:3px">↳ trovato dentro: ${ok.map(([lab, u]) => `<a href="${h(link(u))}" target="_blank">${h(lab)}</a>`).join(" · ")}</div>` : "";
+    };
     ris.innerHTML = CAT.length ? l.map(x => `<div class="ris"><div><a href="${h(link(x.href))}" target="_blank">${h(x.titolo)}</a> ${x.livello ? `<span class="liv">${h(x.livello)}</span>` : ""}
-      <span class="fonte">${h(x.sezione)} · ${h(fonteBreve(x.href))}</span></div><span style="white-space:nowrap"><button class="mini wa" data-wa="${h(x.href)}" title="Manda su WhatsApp (con la teoria)">💬</button> <button class="mini" data-h="${h(x.href)}">+ Aggiungi</button></span></div>`).join("") || '<p class="piccolo">Nessuna attività trovata. Prova con un\'altra parola.</p>'
+      <span class="fonte">${h(x.sezione)} · ${h(fonteBreve(x.href))}</span>${parti(x)}</div><span style="white-space:nowrap"><button class="mini wa" data-wa="${h(x.href)}" title="Manda su WhatsApp (con la teoria)">💬</button> <button class="mini" data-h="${h(x.href)}">+ Aggiungi</button></span></div>`).join("") || '<p class="piccolo">Nessuna attività trovata. Prova con un\'altra parola.</p>'
       : '<p class="piccolo">Non riesco a leggere l\'elenco delle attività (apri la pagina dal sito, non dal file).</p>';
     ris.querySelectorAll("button[data-h]").forEach(b => b.onclick = () => aggiungi(b.dataset.h, b));
     ris.querySelectorAll("button[data-wa]").forEach(b => b.onclick = () => inviaWhatsApp(messaggioAttivita([b.dataset.wa], "Un'attività di italiano per te 🇮🇹")));
