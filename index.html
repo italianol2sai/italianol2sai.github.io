@@ -45,6 +45,9 @@
   a.row { display:flex; gap:10px; align-items:center; padding:10px 12px; border-radius:12px; background:var(--soft);
           color:inherit; text-decoration:none; border:1px solid transparent; margin-bottom:6px; min-height:44px; }
   a.row:hover { border-color:var(--ink); }
+  .dentro { margin:-2px 0 8px 44px; font-size:14px; color:var(--muted, #555); line-height:1.7; text-transform:none; }
+  .dentro a { display:inline-block; margin:2px 6px 2px 0; padding:2px 10px; border-radius:999px; background:#fff3d6; border:1px solid #f0d58c; color:inherit; text-decoration:none; }
+  .stu .dentro { margin:-6px 0 12px 12px; font-size:15px; }
   a.row .ic { font-size:22px; }
   a.row .t { flex:1; font-size:15px; }
   .lv { font-size:12px; font-weight:700; border:1px solid var(--line); color:var(--muted); border-radius:99px; padding:1px 8px; white-space:nowrap; }
@@ -140,7 +143,22 @@ const S = { view: "studenti", openLv: "", q: "", lv: "", ty: "", open: "", stu: 
 try { const v = localStorage.getItem("indice-vista"); if (v) S.view = v; } catch (e) {}
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/* 2026-12-14: «cerca dentro le pagine». cerca.json (fatto da _strumenti/indice.py) ha, per ogni attività, le parole che
+   stanno dentro la pagina (k) e le sue parti con il link diretto (s), es. le carte del Taboo con l'unità. */
+let K = {};
+fetch("cerca.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(j => { K = j || {}; if (S.q.trim()) render(); }).catch(() => {});
+const testoDi = it => it.t + " " + TOP[it.tp].name + " " + TYP[it.ty].name + " " + it.lv.map(l => l + " " + LVNOME[l]).join(" ") + " " + it.h + " " + ((K[it.h] || {}).k || "");
+// punteggio: 4-3 se le parole sono nel titolo, 2-1 se sono solo dentro la pagina
+const punteggio = it => { const q = S.q; const t = trova(q, it.t + " " + TOP[it.tp].name + " " + TYP[it.ty].name); return t ? t + 2 : trova(q, testoDi(it)); };
+function dentro(it) {   // le parti della pagina che c'entrano con la ricerca
+  const s = (K[it.h] || {}).s; if (!S.q.trim() || !s) return "";
+  const tit = norm(it.t);   // le parole già nel titolo (es. «taboo») non servono a scegliere le parti
+  const parole = norm(S.q).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !tit.includes(radice(w)));
+  const simili = parole.flatMap(w => [radice(w), ...((SINONIMI[w] || SINONIMI[radice(w)] || "").split(" ").filter(Boolean))]);
+  const ok = s.filter(([lab]) => { const n = norm(lab); return simili.some(w => n.includes(w)); }).slice(0, 6);
+  return ok.length ? `<div class="dentro">↳ trovato dentro: ${ok.map(([lab, l]) => `<a href="${esc(l)}">${esc(lab)}</a>`).join("")}</div>` : "";
+}
 const lvTxt = it => it.lv.length ? it.lv.join("–") : "";
 
 function filtered(opts) {
@@ -150,14 +168,14 @@ function filtered(opts) {
       if (S.lv && !it.lv.includes(S.lv)) return false;
       if (S.ty && it.ty !== S.ty) return false;
     }
-    if (q && !trova(q, it.t + " " + TOP[it.tp].name + " " + TYP[it.ty].name + " " + it.lv.map(l => l + " " + LVNOME[l]).join(" ") + " " + it.h)) return false;
+    if (q && !trova(q, testoDi(it))) return false;
     return true;
   });
 }
 function row(it) {
   return `<a class="row" href="${esc(it.h)}"${it.x ? ' target="_blank" rel="noopener"' : ""}>
     <span class="ic" aria-hidden="true">${TYP[it.ty].icon}</span><span class="t">${esc(it.t)}</span>
-    ${it.x ? '<span class="ext" title="Sito esterno">↗</span>' : ""}${lvTxt(it) ? `<span class="lv">${lvTxt(it)}</span>` : ""}</a>`;
+    ${it.x ? '<span class="ext" title="Sito esterno">↗</span>' : ""}${lvTxt(it) ? `<span class="lv">${lvTxt(it)}</span>` : ""}</a>${dentro(it)}`;
 }
 function groupByType(list) {
   return D.types.map(ty => {
@@ -190,7 +208,7 @@ function vLivelli(list) {
     return `<details class="lev"${open}><summary>${L || "Livello non indicato"} <span class="badge">${l.length} attività</span></summary><div class="in">${inner}</div></details>`;
   }).join("");
 }
-const SINONIMI = { dottore: "medico salute ospedale corpo farmacia", medico: "dottore salute", soldi: "euro prezzo spesa banca", lavoro: "lavorare mestiere colloquio curriculum", casa: "affitto abitare stanze", ore: "orologio orario", tempo: "meteo ore", verbi: "verbo presente passato futuro", grammatica: "verbi articoli preposizioni", cibo: "mangiare cucina spesa mercato", documenti: "permesso codice fiscale questura comune", scuola: "classe corso studiare", famiglia: "figli parenti", citta: "strada autobus indicazioni", lettere: "alfabeto sillabe suoni", gioco: "giochi escape quiz memory", giochi: "gioco escape quiz memory" };
+const SINONIMI = { dottore: "medico salute ospedale corpo farmacia", medico: "dottore salute", soldi: "euro prezzo spesa banca", lavoro: "lavorare mestiere colloquio curriculum", casa: "affitto abitare stanze", ore: "orologio orario", tempo: "meteo ore", verbi: "verbo presente passato futuro", grammatica: "verbi articoli preposizioni", cibo: "mangiare cucina spesa mercato frutta verdura pane pasta carne pesce colazione pranzo cena tavola ristorante supermercato alimenti cibi bar", mangiare: "cibo cucina pranzo cena colazione", spesa: "supermercato mercato negozi prezzo cibo", frutta: "verdura mercato spesa", vestiti: "abbigliamento negozio taglia", corpo: "salute medico dottore", salute: "medico dottore corpo farmacia ospedale", trasporti: "autobus treno biglietto", meteo: "tempo stagioni", feste: "natale pasqua ramadan festa", numeri: "contare prezzo euro ore", documenti: "permesso codice fiscale questura comune", scuola: "classe corso studiare", famiglia: "figli parenti", citta: "strada autobus indicazioni", lettere: "alfabeto sillabe suoni", gioco: "giochi escape quiz memory", giochi: "gioco escape quiz memory" };
 const radice = w => w.length > 4 ? w.replace(/[aeio]$/, "") : w;
 function trova(q, testo) {
   const parole = norm(q).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !["il", "lo", "la", "le", "gli", "di", "da", "in", "con", "per", "un", "una", "del", "della"].includes(w));
@@ -205,10 +223,9 @@ const LVNOME = { A0: "Primi passi", A1: "Base", A2: "Base 2", B1: "Intermedio", 
 function vStudenti(list) {
   // 1) scegli il livello  2) scegli l'argomento  3) le attività
   if (S.q.trim()) {
-    const pt = i => trova(S.q, i.t + " " + TOP[i.tp].name + " " + TYP[i.ty].name);
-    const l = filtered({ ignoreFilters: true }).filter(i => i.ty !== "verifica" && (!S.stuLv || S.stuLv === "*" || i.lv.includes(S.stuLv))).sort((a, b) => pt(b) - pt(a));
+    const l = filtered({ ignoreFilters: true }).filter(i => i.ty !== "verifica" && (!S.stuLv || S.stuLv === "*" || i.lv.includes(S.stuLv))).sort((a, b) => punteggio(b) - punteggio(a));
     return `<div class="stu${["A0", "A1"].includes(S.stuLv) ? "" : " minu"}"><h2>🔎 ${l.length} risultati${S.stuLv && S.stuLv !== "*" ? " · livello " + S.stuLv : ""}</h2>` + (l.slice(0, 60).map(i =>
-      `<a class="big" href="${esc(i.h)}"${i.x ? ' target="_blank" rel="noopener"' : ""}><span class="ic">${TYP[i.ty].icon}</span><span>${esc(i.t)}<small>${TOP[i.tp].icon} ${esc(TOP[i.tp].name)}${lvTxt(i) ? " · " + lvTxt(i) : ""}</small></span></a>`).join("")
+      `<a class="big" href="${esc(i.h)}"${i.x ? ' target="_blank" rel="noopener"' : ""}><span class="ic">${TYP[i.ty].icon}</span><span>${esc(i.t)}<small>${TOP[i.tp].icon} ${esc(TOP[i.tp].name)}${lvTxt(i) ? " · " + lvTxt(i) : ""}</small></span></a>${dentro(i)}`).join("")
       || `<div class="empty">Non ho trovato niente. Prova con un'altra parola (es. «casa», «lavoro», «verbi»).</div>`) + `</div>`;
   }
   if (!S.stuLv) {
