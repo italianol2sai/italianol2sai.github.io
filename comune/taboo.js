@@ -33,6 +33,8 @@ const mostra = p => T(p.split("|")[0]);
 const KEY = "taboo-" + D.livello;
 let S = { modo: "squadre", n: 2, nomi: [], tempo: 90, giri: 2, da: 1, a: D.unita.length, vedo: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
+// link diretto a un'unità (es. taboo/alfa.html?u=11, dalla ricerca del sito): si parte da quell'unità (2026-12-14)
+try { const qu = parseInt(new URLSearchParams(location.search).get("u"), 10); if (qu >= 1 && qu <= D.unita.length) { S.da = qu; S.a = qu; } } catch(e){}
 const salva = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
 const nomeDefault = i => T((S.modo === "coppie" ? "Coppia " : "Squadra ") + (i + 1));
 const carteScelte = () => D.carte.filter(c => c.u >= S.da && c.u <= S.a);
