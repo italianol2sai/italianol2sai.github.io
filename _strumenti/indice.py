@@ -214,11 +214,84 @@ def build():
                 types=[dict(id=a, icon=b, name=c) for a, b, c in TYPES], levels=LEVELS, items=items)
 
 
+# ---- «cerca dentro le pagine» (2026-12-14, Erila: «trova un modo per farmi trovare più facilmente le attività») ----
+# Per ogni attività del sito si leggono le parole che stanno DENTRO la pagina (titoli delle sezioni, carte dei giochi,
+# unità, descrizione dell'elenco) e si scrivono in cerca.json. La home e l'area docenti le usano nella ricerca,
+# e mostrano «trovato dentro: …» con il link diretto alla parte giusta (es. Taboo → unità 11 «Frutta e verdura»).
+VUOTE = set("il lo la le gli i di da in con su per tra fra un una uno del della dei delle degli al alla ai alle e o a che è non si ci ne mi ti".split())
+def _testo(x):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<.*?>", " ", x))).strip()
+
+def contenuto(it):
+    """(parole chiave, sotto-voci [[etichetta, link], ...]) della pagina di un'attività."""
+    href = it["h"]
+    if href.startswith("http"):
+        return "", []
+    path = href.split("#")[0]
+    path = path + "index.html" if path.endswith("/") or not path else path
+    f = os.path.join(ROOT, path)
+    if not os.path.isfile(f):
+        return "", []
+    src = open(f, encoding="utf8", errors="ignore").read()
+    pezzi, sotto = [], []
+    t = re.search(r"<title>(.*?)</title>", src, re.S)
+    if t:
+        pezzi.append(_testo(t.group(1)))
+    for m in re.finditer(r"<h([1-3])([^>]*)>(.*?)</h\1>", src, re.S):
+        tx = _testo(m.group(3))
+        if not tx or len(tx) > 90:
+            continue
+        pezzi.append(tx)
+        i = re.search(r'id="([^"]+)"', m.group(2))
+        if i and m.group(1) in "23":
+            sotto.append([tx, href.split("#")[0] + "#" + i.group(1)])
+    # giochi con carte (Taboo al contrario): titolo di ogni carta, parole e link all'unità
+    j = src.find("window.TABOO = ")
+    if j >= 0:
+        try:
+            D, _ = json.JSONDecoder().raw_decode(src[j + 15:])
+            unita = D.get("unita", [])
+            for c in D.get("carte", []):
+                u = c.get("u")
+                nome = unita[u - 1] if u and u <= len(unita) else ""
+                pezzi.append(c.get("t", "") + " " + " ".join(x.replace("|", " ") for x in c.get("p", [])) + " " + nome)
+                sotto.append([c.get("t", "") + (" (unità %s%s)" % (u, " · " + nome if nome else "") if u else ""), href.split("?")[0] + "?u=%s" % u])
+        except Exception as e:
+            print("taboo non letto:", href, e)
+    # altri giochi e pagine con dati: titoli brevi scritti nei dati ("t", "titolo", "tema")
+    for m in re.finditer(r'"(?:titolo|tema|argomento)"\s*:\s*"([^"]{3,60})"', src):
+        pezzi.append(m.group(1))
+    parole, viste = [], set()
+    for w in re.findall(r"[A-Za-zÀ-ÿ'’]+", " ".join(pezzi + [it.get("desc", "")])):
+        k = w.lower().strip("'’")
+        if len(k) > 2 and k not in VUOTE and k not in viste:
+            viste.add(k); parole.append(k)
+    # sotto-voci senza doppioni, al massimo 40 per pagina
+    vs, out = set(), []
+    for e in sotto:
+        if e[0] and (e[0], e[1]) not in vs:
+            vs.add((e[0], e[1])); out.append(e)
+    return " ".join(parole)[:1500], out[:40]
+
+
+def scrivi_cerca(data, descr):
+    cerca = {}
+    for it in data["items"]:
+        k, s = contenuto(dict(it, desc=descr.get(it["h"], "")))
+        if k or s:
+            cerca[it["h"]] = dict(k=k, **({"s": s} if s else {}))
+    out = os.path.join(ROOT, "cerca.json")
+    open(out, "w", encoding="utf8").write(json.dumps(cerca, ensure_ascii=False, separators=(",", ":")))
+    print("scritto", out, len(cerca), "pagine,", os.path.getsize(out) // 1024, "KB")
+
+
 TEMPLATE = open(os.path.join(ROOT, "_strumenti", "indice.html"), encoding="utf8").read()
 
 
 def main():
     data = build()
+    if "--standalone" not in sys.argv:
+        scrivi_cerca(data, {it["href"]: it["desc"] for it in parse()})
     c = Counter(i["ty"] for i in data["items"])
     print(len(data["items"]), "attività;", dict(c), "senza livello:", sum(1 for i in data["items"] if not i["lv"]))
     page = TEMPLATE.replace("__DATA__", json.dumps(data, ensure_ascii=False))
